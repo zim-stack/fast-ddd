@@ -6,7 +6,7 @@ are explained in context.
 ### Active Record
 
 A pattern where a model class corresponds to a database row and saves itself.
-Django's ORM and Tortoise ORM work this way. It is simple and works well for
+Django, Tortoise, Peewee, Piccolo ORMs work this way. It is simple and works well for
 CRUD, and it ties the domain model to the schema. See
 [Motivation](../about/motivation.md).
 
