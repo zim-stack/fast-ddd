@@ -44,3 +44,16 @@ class ApplicationError(BaseError):
     message: str = "Unexpected error"  # default message
     error_code: str = "APPLICATION_ERROR"
     status_code: HTTPStatus = HTTPStatus.BAD_REQUEST
+
+
+class UnsupportedCapabilityError(ApplicationError):
+    """The repository or the database behind it cannot do what was asked.
+
+    Raised by the optional repository operations (`get_by_id_for_update`,
+    `next_id`) when an adapter does not implement them, or when the database
+    does not offer the feature, for example row locks on SQLite.
+    """
+
+    message = "This operation is not supported by the repository or its database"
+    error_code = "UNSUPPORTED_CAPABILITY"
+    status_code = HTTPStatus.NOT_IMPLEMENTED

@@ -57,6 +57,7 @@ library you prefer; both behave identically.
 
 
     # --- Inner entity ------------------------------------------------------
+    
     @attrs.define(kw_only=True)
     class OrderLineState(State[int]):  # mutable, private to the entity
         sku: str
@@ -81,6 +82,7 @@ library you prefer; both behave identically.
 
 
     # --- Aggregate root ----------------------------------------------------
+    
     @attrs.define(kw_only=True)
     class OrderState(State[UUID]):
         customer_id: UUID
@@ -135,6 +137,7 @@ library you prefer; both behave identically.
 
 
     # --- Inner entity ------------------------------------------------------
+    
     @dataclass(kw_only=True)
     class OrderLineState(DataclassState[int]):  # mutable, private to the entity
         sku: str
@@ -159,6 +162,7 @@ library you prefer; both behave identically.
 
 
     # --- Aggregate root ----------------------------------------------------
+    
     @dataclass(kw_only=True)
     class OrderState(DataclassState[UUID]):
         customer_id: UUID

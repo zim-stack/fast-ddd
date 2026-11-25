@@ -16,6 +16,10 @@ returns the concrete arguments, substituting each type variable on the way.
 It is used wherever the library derives behavior from type arguments, so the
 rules are the same for entities, mappers and repositories.
 
+Most users never call this directly: it is what lets `Entity`, mappers and
+repositories read their type arguments, however many generic bases they pass
+through.
+
 Only public `typing` introspection (`get_origin`, `get_args` and the
 `__parameters__` attribute) is used.
 """
