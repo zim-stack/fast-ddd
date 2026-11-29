@@ -36,6 +36,7 @@ from fast_ddd.infrastructure.persistence.exceptions import (
 )
 from fast_ddd.infrastructure.persistence.mapper import AggregateMapper
 from fast_ddd.infrastructure.persistence.sqlalchemy.dialects import (
+    DialectCapabilities,
     capabilities_for,
     insert_values,
     is_lock_not_available,
@@ -47,6 +48,7 @@ from fast_ddd.infrastructure.persistence.sqlalchemy.mapper import (
 )
 from fast_ddd.infrastructure.persistence.sqlalchemy.orm import AggregateOrmT
 from fast_ddd.infrastructure.persistence.uow_identity_map import (
+    Entry,
     Status,
     UowIdentityMap,
     capture_snapshot,
@@ -126,6 +128,9 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
 
     # The id type, taken from the parametrization (`UUID` by default).
     id_cls: ClassVar[type[Any]]
+
+    # filled in by _prepare
+    _prepared: ClassVar[_Prepared | None] = None
     # endregion
 
     mapper_cls: ClassVar[type[AggregateMapper[Any, Any]]]
@@ -153,10 +158,10 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
                 f"{options}"
             )
         agg_arg, orm_arg, id_arg = resolved[0]
-        if any(isinstance(a, TypeVar) for a in (agg_arg, orm_arg)):
+        if any(isinstance(a, TypeVar) for a in (agg_arg, orm_arg, id_arg)):
             if not abstract:
                 raise TypeError(
-                    f"{cls.__qualname__} leaves the aggregate/ORM types unresolved; "
+                    f"{cls.__qualname__} leaves the aggregate/ORM/id types unresolved; "
                     "subscript every generic base with concrete classes "
                     "or declare it with abstract=True"
                 )
@@ -169,9 +174,7 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
             )
         cls.aggregate_cls = agg_cls
         cls.orm_cls = get_origin(orm_arg) or orm_arg
-        cls.id_cls = (
-            id_arg if isinstance(id_arg, TypeVar) else (get_origin(id_arg) or id_arg)
-        )
+        cls.id_cls = cast(type[Any], get_origin(id_arg) or id_arg)
 
     def __init__(self, uow: AlchemyUowLike) -> None:
         self._uow = uow
@@ -256,6 +259,22 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
             LockNotAvailableError: `nowait` was requested and another
                 transaction holds the lock.
         """
+        caps = self._lock_capabilities(nowait)
+        entry = self._uow.identity_map.get_entry(self._scope, cast(Any, id_))
+        if entry is not None:
+            if entry.status is Status.REMOVED:
+                return None
+            self._ensure_refreshable(entry, id_)
+
+        orm = await self._select_for_update(id_, nowait, caps)
+        if orm is None:
+            return None
+        if entry is None:
+            return self._hydrate(orm)
+        return self._refresh_tracked(entry, orm)
+
+    def _lock_capabilities(self, nowait: bool) -> DialectCapabilities:
+        """Return the database's capabilities, after checking it can take the lock."""
         dialect = self._session.get_bind().dialect.name
         caps = capabilities_for(dialect)
         if not caps.row_locks:
@@ -265,24 +284,25 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
             )
         if nowait and not caps.nowait:
             raise UnsupportedCapabilityError(f"{dialect} does not support NOWAIT locks")
+        return caps
 
-        imap = self._uow.identity_map
-        key = cast(Any, id_)
-        entry = imap.get_entry(self._scope, key)
-        if entry is not None:
-            if entry.status is Status.REMOVED:
-                return None
-            if entry.status is not Status.CLEAN:
-                raise StaleAggregateError(
-                    f"{self.aggregate_cls.__name__}({id_}) was added in this unit of "
-                    "work, so there is no stored row to lock"
-                )
-            if imap.has_changed(entry):
-                raise StaleAggregateError(
-                    f"{self.aggregate_cls.__name__}({id_}) has unsaved changes; "
-                    "lock it before changing it"
-                )
+    def _ensure_refreshable(self, entry: Entry, id_: I) -> None:
+        """Refuse to refresh an aggregate that is new or has unsaved changes."""
+        if entry.status is not Status.CLEAN:
+            raise StaleAggregateError(
+                f"{self.aggregate_cls.__name__}({id_}) was added in this unit of "
+                "work, so there is no stored row to lock"
+            )
+        if self._uow.identity_map.has_changed(entry):
+            raise StaleAggregateError(
+                f"{self.aggregate_cls.__name__}({id_}) has unsaved changes; "
+                "lock it before changing it"
+            )
 
+    async def _select_for_update(
+        self, id_: I, nowait: bool, caps: DialectCapabilities
+    ) -> O | None:
+        """Re-read the root row under a lock, translating lock conflicts."""
         stmt = (
             select(self.orm_cls)
             .where(self.orm_cls.id == id_)
@@ -296,16 +316,13 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
             if is_lock_not_available(exc, caps):
                 raise LockNotAvailableError() from exc
             raise
-        orm = result.scalars().unique().one_or_none()
-        if orm is None:
-            return None
-        if entry is None:
-            return self._hydrate(orm)
+        return result.scalars().unique().one_or_none()
 
-        # Already tracked and unchanged: refresh the SAME aggregate object.
+    def _refresh_tracked(self, entry: Entry, orm: O) -> A:
+        """Refresh the SAME tracked aggregate object from the freshly read row."""
         fresh = self._mapper.orm_to_agg(orm)
         entry.agg.refresh_from(capture_snapshot(fresh))
-        imap.rebaseline(entry)
+        self._uow.identity_map.rebaseline(entry)
         return cast(A, entry.agg)
 
     async def next_id(self) -> I:
