@@ -120,102 +120,6 @@ class FlatAggregateMapper[A: Aggregate, O: HasId](AggregateMapper[A, O], abstrac
         """
         cls._plan_for()
 
-    @classmethod
-    def _plan_for(cls) -> tuple[_FieldPlan, ...]:
-        """The validated, cached field plan."""
-        cached = cls.__dict__.get("_validated_plan")
-        if cached is not None:
-            return cached
-        plan = cls._build_plan()
-        cls._validated_plan = plan
-        return plan
-
-    @classmethod
-    def _build_plan(cls) -> tuple[_FieldPlan, ...]:
-        """Check the aggregate against the model and return the field plan."""
-        snapshot_cls = cls.aggregate_cls._snapshot_cls
-        snapshot_adapter = adapter_for(snapshot_cls)
-        assert snapshot_adapter is not None  # guaranteed by the aggregate's own checks
-        model = cls._inspect_model()
-        fields = snapshot_adapter.fields(snapshot_cls)
-
-        problems = cls._field_map_problems({f.name for f in fields})
-        plan: list[_FieldPlan] = []
-        used: set[str] = set()
-        for f in fields:
-            target = cls.field_map.get(f.name, f.name)
-            used.add(target)
-            if (problem := cls._field_problem(f, target, model)) is not None:
-                problems.append(problem)
-            plan.append(_FieldPlan(f.name, f.init_name, f.init, target))
-        problems += cls._unmapped_column_problems(model, used)
-
-        if problems:
-            listing = "\n  - ".join(problems)
-            raise TypeError(
-                f"{cls.__qualname__} cannot map {cls.aggregate_cls.__qualname__} to "
-                f"{cls.orm_cls.__qualname__}:\n  - {listing}\n"
-                "Write an AggregateMapper by hand for aggregates that are not flat."
-            )
-        return tuple(plan)
-
-    @classmethod
-    def _inspect_model(cls) -> _ModelInfo:
-        """Read what the SQLAlchemy model offers: columns, relationships, exemptions."""
-        sa_mapper: Mapper[Any] = sa_inspect(cls.orm_cls)
-        return _ModelInfo(
-            columns={a.key: a for a in sa_mapper.column_attrs},
-            relationships=set(sa_mapper.relationships.keys()),
-            composites=set(sa_mapper.composites.keys()),
-            exempt={_version_key(sa_mapper), _discriminator_key(sa_mapper)},
-        )
-
-    @classmethod
-    def _field_map_problems(cls, snapshot_field_names: set[str]) -> list[str]:
-        """`field_map` entries that name something that is not a snapshot field."""
-        return [
-            f"field_map names '{source}', which is not a snapshot field"
-            for source in cls.field_map
-            if source not in snapshot_field_names
-        ]
-
-    @classmethod
-    def _field_problem(
-        cls, field: FieldInfo, target: str, model: "_ModelInfo"
-    ) -> str | None:
-        """Why one snapshot field cannot be copied into `target`, or `None` if it can."""
-        if target in model.relationships or target in model.composites:
-            return (
-                f"'{field.name}' maps to a relationship or composite; "
-                "flat mapping handles plain columns only"
-            )
-        if target not in model.columns:
-            return (
-                f"snapshot field '{field.name}' has no column '{target}' on "
-                f"{cls.orm_cls.__name__} (add it, or use field_map)"
-            )
-        column_type = model.columns[target].columns[0].type
-        if _needs_codec(field.annotation) and not isinstance(
-            column_type, TypeDecorator
-        ):
-            return (
-                f"'{field.name}' holds a container or a value object, so column "
-                f"'{target}' needs a TypeDecorator that converts it"
-            )
-        return None
-
-    @staticmethod
-    def _unmapped_column_problems(model: "_ModelInfo", used: set[str]) -> list[str]:
-        """Stored columns with no snapshot field that an insert could not fill."""
-        return [
-            f"column '{key}' has no snapshot field, is not nullable and has no "
-            "default, so inserts would fail"
-            for key, attr in model.columns.items()
-            if key not in used
-            and key not in model.exempt
-            and not _has_default(attr.columns[0])
-        ]
-
     def orm_to_agg(self, orm: O) -> A:
         snapshot_cls = self.aggregate_cls._snapshot_cls
         data = {p.init_name: getattr(orm, p.target) for p in self._plan if p.init}
@@ -233,6 +137,108 @@ class FlatAggregateMapper[A: Aggregate, O: HasId](AggregateMapper[A, O], abstrac
             value = getattr(snapshot, p.name)
             if getattr(orm, p.target) != value:  # assign only real changes
                 setattr(orm, p.target, value)
+
+    @classmethod
+    def _plan_for(cls) -> tuple[_FieldPlan, ...]:
+        """The validated, cached field plan."""
+        cached = cls.__dict__.get("_validated_plan")
+        if cached is not None:
+            return cached
+        plan = _FieldPlanBuilder(cls).build()
+        cls._validated_plan = plan
+        return plan
+
+
+class _FieldPlanBuilder:
+    """Checks one flat aggregate mapper against its SQLAlchemy model and builds the field plan."""
+
+    def __init__(self, mapper: type[FlatAggregateMapper]) -> None:
+        self._mapper = mapper
+        self._snapshot_cls = mapper.aggregate_cls._snapshot_cls
+        snapshot_adapter = adapter_for(self._snapshot_cls)
+        assert snapshot_adapter is not None  # guaranteed by the aggregate's own checks
+        self._fields = snapshot_adapter.fields(self._snapshot_cls)
+        self._model = self._inspect_model()
+
+    def build(self) -> tuple[_FieldPlan, ...]:
+        """Validate every field mapping and return the plan, or raise TypeError listing all problems."""
+        targets = {
+            f.name: self._mapper.field_map.get(f.name, f.name) for f in self._fields
+        }
+
+        problems = self._field_map_problems()
+        for f in self._fields:
+            if (problem := self._field_problem(f, targets[f.name])) is not None:
+                problems.append(problem)
+        problems += self._unmapped_column_problems(set(targets.values()))
+
+        if problems:
+            raise TypeError(self._error_message(problems))
+
+        return tuple(
+            _FieldPlan(f.name, f.init_name, f.init, targets[f.name])
+            for f in self._fields
+        )
+
+    def _inspect_model(self) -> _ModelInfo:
+        """Read what the SQLAlchemy model offers: columns, relationships, exemptions."""
+        sa_mapper: Mapper[Any] = sa_inspect(self._mapper.orm_cls)
+        return _ModelInfo(
+            columns={a.key: a for a in sa_mapper.column_attrs},
+            relationships=set(sa_mapper.relationships.keys()),
+            composites=set(sa_mapper.composites.keys()),
+            exempt={_version_key(sa_mapper), _discriminator_key(sa_mapper)},
+        )
+
+    def _field_map_problems(self) -> list[str]:
+        """`field_map` entries that name something that is not a snapshot field."""
+        snapshot_field_names = {f.name for f in self._fields}
+        return [
+            f"field_map names '{source}', which is not a snapshot field"
+            for source in self._mapper.field_map
+            if source not in snapshot_field_names
+        ]
+
+    def _field_problem(self, field: FieldInfo, target: str) -> str | None:
+        """Why one snapshot field cannot be copied into `target`, or `None` if it can."""
+        if target in self._model.relationships or target in self._model.composites:
+            return (
+                f"'{field.name}' maps to a relationship or composite; "
+                "flat mapping handles plain columns only"
+            )
+        if target not in self._model.columns:
+            return (
+                f"snapshot field '{field.name}' has no column '{target}' on "
+                f"{self._mapper.orm_cls.__name__} (add it, or use field_map)"
+            )
+        column_type = self._model.columns[target].columns[0].type
+        if _needs_codec(field.annotation) and not isinstance(
+            column_type, TypeDecorator
+        ):
+            return (
+                f"'{field.name}' holds a container or a value object, so column "
+                f"'{target}' needs a TypeDecorator that converts it"
+            )
+        return None
+
+    def _unmapped_column_problems(self, used: set[str]) -> list[str]:
+        """Stored columns with no snapshot field that an insert could not fill."""
+        return [
+            f"column '{key}' has no snapshot field, is not nullable and has no "
+            "default, so inserts would fail"
+            for key, attr in self._model.columns.items()
+            if key not in used
+            and key not in self._model.exempt
+            and not _has_default(attr.columns[0])
+        ]
+
+    def _error_message(self, problems: list[str]) -> str:
+        listing = "\n  - ".join(problems)
+        return (
+            f"{self._mapper.__qualname__} cannot map {self._mapper.aggregate_cls.__qualname__} "
+            f"to {self._mapper.orm_cls.__qualname__}:\n  - {listing}\n"
+            "Write an AggregateMapper by hand for aggregates that are not flat."
+        )
 
 
 class AlchemyMapperAdapter[A: Aggregate, O: HasId](
