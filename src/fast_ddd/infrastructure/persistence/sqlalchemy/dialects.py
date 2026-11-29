@@ -10,15 +10,21 @@ nothing optional, and the optional repository operations raise
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar, Protocol
 
-from sqlalchemy import Executable, inspect
+from sqlalchemy import Executable, Table, inspect
 from sqlalchemy.exc import DBAPIError
 
 # (orm_cls, rows, index_elements) -> an INSERT ... ON CONFLICT DO NOTHING ... RETURNING id
 InsertIgnoreFactory = Callable[
     [type, Sequence[dict[str, Any]], Sequence[Any]], Executable
 ]
+
+
+class MappedRow(Protocol):
+    """Any mapped ORM class: an aggregate root or an inner (child) table."""
+
+    __table__: ClassVar[Table]
 
 
 @dataclass(frozen=True)
@@ -43,28 +49,36 @@ class DialectCapabilities:
 
 
 def _postgresql_insert_ignore(
-    orm_cls: type, rows: Sequence[dict[str, Any]], index_elements: Sequence[Any]
+    orm_cls: type[MappedRow],
+    rows: Sequence[dict[str, Any]],
+    index_elements: Sequence[Any],
 ) -> Executable:
     from sqlalchemy.dialects.postgresql import insert
+
+    primary_key = inspect(orm_cls).primary_key
 
     return (
         insert(orm_cls)
         .values(list(rows))
         .on_conflict_do_nothing(index_elements=index_elements)
-        .returning(orm_cls.id)
+        .returning(*primary_key)
     )
 
 
 def _sqlite_insert_ignore(
-    orm_cls: type, rows: Sequence[dict[str, Any]], index_elements: Sequence[Any]
+    orm_cls: type[MappedRow],
+    rows: Sequence[dict[str, Any]],
+    index_elements: Sequence[Any],
 ) -> Executable:
     from sqlalchemy.dialects.sqlite import insert
+
+    primary_key = inspect(orm_cls).primary_key
 
     return (
         insert(orm_cls)
         .values(list(rows))
         .on_conflict_do_nothing(index_elements=index_elements)
-        .returning(orm_cls.id)
+        .returning(*primary_key)
     )
 
 

@@ -106,9 +106,7 @@ def flat_mapper(
     The type arguments are variables, which a type checker cannot see as types,
     hence the one deliberate suppression here instead of one per test.
     """
-    base = FlatAggregateMapper[
-        aggregate_cls, orm_cls
-    ]  # pyrefly: ignore[invalid-annotation]
+    base = FlatAggregateMapper[aggregate_cls, orm_cls]  # type: ignore[valid-type]
     return types.new_class(
         "DynamicMapper", (base,), exec_body=lambda ns: ns.update(attributes)
     )

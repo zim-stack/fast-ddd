@@ -40,9 +40,14 @@ class TestBinding:
 
     def test_binding_through_a_generic_intermediate(self) -> None:
         class Base[A: Aggregate, O: HasId](AggregateMapper[A, O], abstract=True):
-            def orm_to_agg(self, orm) -> A: ...
-            def agg_to_orm(self, agg) -> O: ...
-            def update_orm_from_agg(self, orm: O, agg: A): ...
+            def orm_to_agg(self, orm) -> A:
+                raise NotImplementedError
+
+            def agg_to_orm(self, agg) -> O:
+                raise NotImplementedError
+
+            def update_orm_from_agg(self, orm: O, agg: A) -> None:
+                raise NotImplementedError
 
         class Concrete(Base[Invoice, InvoiceRow]):
             pass
@@ -73,8 +78,7 @@ class TestBinding:
     def test_the_first_argument_must_be_an_aggregate(self) -> None:
         with pytest.raises(TypeError, match="must be an Aggregate class"):
 
-            # pyrefly: ignore[bad-specialization]
-            class Bad(AggregateMapper[int, InvoiceRow]):
+            class Bad(AggregateMapper[int, InvoiceRow]):  # type: ignore[type-var]
                 pass
 
     def test_conflicting_bases_are_rejected(self) -> None:
@@ -136,10 +140,9 @@ class TestPolymorphicMapper:
         mapper = UserMapper()
 
         with pytest.raises(TypeError, match="Unsupported subclass of UserRow"):
-            mapper.orm_to_agg(UserRow(uuid4(), "x"))
+            mapper.orm_to_agg(UserRow(uuid4(), "x"))  # type: ignore[arg-type]
         with pytest.raises(TypeError, match="Unsupported subclass of User"):
-            # pyrefly: ignore[bad-argument-type]
-            mapper.agg_to_orm(Order.__new__(Order))
+            mapper.agg_to_orm(Order.__new__(Order))  # type: ignore[arg-type]
 
     def test_a_subclass_of_a_mapped_aggregate_uses_its_parents_mapper(self) -> None:
         class Senior(Candidate):
@@ -174,5 +177,4 @@ class TestPolymorphicMapper:
         with pytest.raises(TypeError, match="is not a bound AggregateMapper"):
 
             class Bad(PolymorphicMapper[User, UserRow]):
-                # pyrefly: ignore[bad-assignment]
-                mappers = (object,)
+                mappers = (object,)  # type: ignore[assignment]

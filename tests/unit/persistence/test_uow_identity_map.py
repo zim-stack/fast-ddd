@@ -15,6 +15,7 @@ from .domain_models import (
     Invoice,
     InvoiceSnapshot,
     Order,
+    OrderRenamed,
     OrderSnapshot,
     Token,
     TokenSnapshot,
@@ -292,9 +293,9 @@ class TestUnitOfWorkApi:
         imap.register_removed(b, OrderMapper())
 
         events = imap.pull_domain_events()
-
-        # pyrefly: ignore[missing-attribute]
-        assert sorted(e.order_id for e in events) == [1, 2]
+        order_events = [e for e in events if isinstance(e, OrderRenamed)]
+        assert len(order_events) == len(events)  # every event is an order event
+        assert sorted(e.order_id for e in order_events) == [1, 2]
         assert imap.pull_domain_events() == []  # pulling clears them
 
     def test_inserted_for_events_is_scoped_and_unique(

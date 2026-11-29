@@ -129,8 +129,7 @@ class TestBinding:
     def test_the_first_argument_must_be_an_aggregate(self) -> None:
         with pytest.raises(TypeError, match="must be an Aggregate class"):
 
-            # pyrefly: ignore[bad-specialization]
-            class Bad(AlchemyRepository[int, TokenORM]):
+            class Bad(AlchemyRepository[int, TokenORM]):  # type: ignore[type-var]
                 pass
 
     def test_conflicting_bases_are_rejected(self) -> None:
@@ -176,6 +175,8 @@ class TestValidation:
             Repo.validate()
 
     def test_opting_out_of_versioning_is_explicit(self) -> None:
+        from sqlalchemy.orm import Mapped, mapped_column
+
         from fast_ddd.infrastructure.persistence.sqlalchemy.mapper import (
             FlatAggregateMapper,
         )
@@ -185,7 +186,6 @@ class TestValidation:
 
         class Plain(IntPrimaryKey, Other):
             __tablename__ = "plain"
-            from sqlalchemy.orm import Mapped, mapped_column
 
             number: Mapped[str] = mapped_column()
 
