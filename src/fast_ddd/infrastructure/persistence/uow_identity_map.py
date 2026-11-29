@@ -222,7 +222,7 @@ class UowIdentityMap:
 
     # -- Eviction ---------------------------------------------------------------------
 
-    def evict(self, scope: type, ids: Iterable[Hashable]) -> list[Hashable]:
+    def evict[K: Hashable](self, scope: type, ids: Iterable[K]) -> list[K]:
         """Stop tracking aggregates that a bulk statement changed behind the unit of work's back.
 
         Only CLEAN and REMOVED entries are evicted. NEW entries are not in the
@@ -234,7 +234,7 @@ class UowIdentityMap:
         Returns:
             The ids that were actually tracked and evicted.
         """
-        evicted: list[Hashable] = []
+        evicted: list[K] = []
         for id_ in ids:
             entry = self._map.get((scope, id_))
             if entry is not None and entry.status in (Status.CLEAN, Status.REMOVED):
