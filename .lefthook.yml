@@ -31,7 +31,7 @@ pre-push:
   commands:
     test-unit:
       run: |
-        time uv run pytest -x -n auto -q --tb=short -W error tests/unit
+        time uv run pytest -q --tb=short -W error tests/unit
 # Todo uncomment when have tests
 #    test-integration:
 #      run: |
