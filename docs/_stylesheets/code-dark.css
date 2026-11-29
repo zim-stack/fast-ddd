@@ -4,7 +4,7 @@ span.linenos { color: #9ea7b3; background-color: transparent; padding-left: 5px;
 td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
 span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
 [data-md-color-scheme="slate"] .highlight .hll { background-color: #26cd4d40 }
-[data-md-color-scheme="slate"] .highlight { background: #0a0c10; color: #F0F3F6 }
+[data-md-color-scheme="slate"] .highlight { background: transparent; color: #F0F3F6 }
 [data-md-color-scheme="slate"] .highlight .c { color: #BDC4CC } /* Comment */
 [data-md-color-scheme="slate"] .highlight .err { color: #FFB1AF } /* Error */
 [data-md-color-scheme="slate"] .highlight .esc { color: #ADDCFF } /* Escape */
@@ -72,3 +72,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 [data-md-color-scheme="slate"] .highlight .fm { color: #91CBFF } /* Name.Function.Magic */
 [data-md-color-scheme="slate"] .highlight .vc { color: #FFB757 } /* Name.Variable.Class */
 [data-md-color-scheme="slate"] .highlight .il { color: #91CBFF } /* Literal.Number.Integer.Long */
+
+
+/* Name */
+[data-md-color-scheme="slate"] .highlight .n {
+    color: #b49ae8;
+}
+
+/* Punctuation */
+[data-md-color-scheme="slate"] .highlight .p {
+    color: #aab2bd;
+}

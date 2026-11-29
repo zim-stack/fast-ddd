@@ -93,5 +93,27 @@ lefthook.run: ## Run commit-msg hook
 # Development
 # -------------------------------------------
 
+.PHONY: deps.sync
 deps.sync:
 	uv sync --extra attrs --group docs
+
+
+# -------------------------------------------
+# Docker
+# -------------------------------------------
+
+PROJECT_NAME = fast-ddd
+.PHONY: docker.up ## Start development docker stack
+docker.up:
+	docker compose -p ${PROJECT_NAME} up --wait -d
+
+.PHONY: docker.down
+docker.down:
+	docker compose -p ${PROJECT_NAME} down
+
+.PHONY: docker.clean
+docker.clean: ## Stop containers and remove volumes (destructive)
+	docker compose -p ${PROJECT_NAME} down --volumes
+
+.PHONY: docker.recreate
+docker.recreate: docker.clean docker.up ## Remove old stack (incl. volumes) and start new Docker stack (destructieve) with no dependencies

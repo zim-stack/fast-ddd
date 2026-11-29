@@ -1,4 +1,94 @@
+/* ---------- Color scheme values ---------- */
+:root > * {
+  --md-accent-fg-color: #7e57c2;
+  --md-accent-fg-color--transparent: #7e57c21a;
+}
+
+[data-md-color-scheme="default"] {
+  --docs-link-color: #0b4f9c;
+
+  --docs-highlight-bg: hsl(48 100% 50% / 0.19);
+  --docs-highlight-fg: #1a1a1a;
+
+  --docs-selection-bg: #d9cdf5;
+  --docs-selection-fg: #1a1a1a;
+}
+
+[data-md-color-scheme="slate"] {
+  --docs-link-color: #8ab4f8;
+
+  --docs-highlight-bg: hsl(48 60% 50% / 0.19);
+  --docs-highlight-fg: #e3e3e3;
+
+  /*dark background color*/
+  --md-default-bg-color: #1e1e1e;
+
+  --md-accent-fg-color: #b49ae8;
+  --md-accent-fg-color--transparent: #b49ae81a;
+
+  --docs-selection-bg: #4a3d6b;
+  --docs-selection-fg: #f5f5f5;
+}
+
+
+/*remove code highlight*/
+
+/*.md-typeset code.highlight.language-python {*/
+/*    background: transparent;*/
+/*    color: inherit;*/
+/*}*/
+
+/*.md-typeset code.highlight.language-python span {*/
+/*    color: inherit !important;*/
+/*}*/
+
+/* ---------- Typography ---------- */
+/*reduce code header size*/
 .doc-heading code,
 .doc-signature {
     font-size: 0.85rem;
+}
+
+/*normalize details text size*/
+.md-typeset details {
+  font-size: inherit;
+}
+
+/* ---------- Search and highlight marks ---------- */
+mark[data-md-highlight] {
+  background-color: var(--docs-highlight-bg);
+  color: var(--docs-highlight-fg);
+}
+
+/* ---------- Links ---------- */
+
+/* Body text, inline code links, and the active item in each sidebar */
+.md-typeset a,
+.md-typeset a code,
+.md-typeset a.autorefs-internal,
+.md-sidebar--secondary .md-nav__link--active,
+.md-nav--secondary .md-nav__link--active,
+.md-nav__container .md-nav__link--active,
+.md-nav__container .md-nav__link--active .md-ellipsis,
+.md-nav__container label.md-nav__link--active .md-nav__icon {
+  color: var(--docs-link-color);
+}
+
+/* Hover on the active item uses the accent. This rule must stay after the
+   rule above, and its selectors must be at least as specific as theirs. */
+.md-nav__container .md-nav__link--active:hover,
+.md-nav__container .md-nav__link--active:hover .md-ellipsis,
+.md-nav__container label.md-nav__link--active:hover .md-nav__icon {
+  color: var(--md-accent-fg-color);
+}
+
+/* ---------- Text selection ---------- */
+::selection {
+  background-color: var(--docs-selection-bg);
+  color: var(--docs-selection-fg);
+}
+
+::-moz-selection {
+  background-color: var(--docs-selection-bg);
+  color: var(--docs-selection-fg);
 }

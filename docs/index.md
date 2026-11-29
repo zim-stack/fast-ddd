@@ -35,7 +35,10 @@ Supports python version 3.13 and later.
 pip install {{ project_name }}
 ```
 
-The attrs flavor is an optional extra: `pip install "fast-ddd[attrs]"`.
+With Optional extras:
+- attrs flavor data-transfer objects: `pip install "fast-ddd[attrs]"`.
+- SQLAlchemy persistence `pip install "fast-ddd[sqlalchemy]"`.
+- attrs and SQLAlchemy `pip install "fast-ddd[attrs,sqlalchemy]"`
 
 ## Overview
 

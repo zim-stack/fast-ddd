@@ -30,6 +30,8 @@ from typing import (
 )
 
 from fast_ddd.domain.models import adapter_for
+from fast_ddd.generics import TypeBindingResolver
+from fast_ddd.generics import describe_arguments as _describe
 from fast_ddd.optional import require_attrs
 from fast_ddd.utils import copy_if_mutable
 
@@ -306,6 +308,40 @@ class Entity[TId: Hashable, M: HasId, S: HasId](
         _ensure_snapshot_is_immutable(snapshot)
         return snapshot
 
+    def refresh_from(self, snapshot: M) -> None:
+        """Replace this entity's state with the one in `snapshot`, in place.
+
+        This is an infrastructure hook. A repository uses it when it has to
+        re-read the stored state of an aggregate it already handed out, for
+        example after taking a row lock, so that every reference the caller
+        holds sees the fresh data.
+
+        It cannot be done by constructing a new instance: the caller keeps the
+        old object, and constructing again would also reset things the
+        snapshot does not carry, such as an aggregate's pending domain events.
+        This method replaces the state only. The object itself, and anything
+        outside the state (pending events), are kept. Invariants are not
+        validated, because the snapshot comes from storage.
+
+        Args:
+            snapshot: A snapshot of the SAME entity (same `id`).
+
+        Raises:
+            TypeError: If `snapshot` is not of the entity's snapshot class.
+            ValueError: If `snapshot` belongs to a different entity.
+        """
+        if not isinstance(snapshot, self._snapshot_cls):
+            raise TypeError(
+                f"{type(self).__qualname__} expects a {self._snapshot_cls.__name__}, "
+                f"got {type(snapshot).__qualname__}"
+            )
+        if snapshot.id != self.id:
+            raise ValueError(
+                f"cannot refresh {type(self).__qualname__}({self.id!r}) "
+                f"from a snapshot of {snapshot.id!r}"
+            )
+        self._state = self._state_from_snapshot(snapshot)
+
     # -- Helpers ----------------------------------------------------
 
     def _state_from_snapshot(self, snapshot: M) -> S:
@@ -359,74 +395,16 @@ _STATE_KINDS: dict[Any, type] = {
 _SEQUENCE_LIKE = (Sequence, AbstractSet, Collection, Iterable)
 
 
-class _EntityBindingResolver:
-    """Finds the (TId, M, S) arguments a class binds through its generic bases."""
+class _EntityBindingResolver(TypeBindingResolver):
+    """Finds the (TId, M, S) arguments a class binds through its generic bases.
+
+    A thin specialisation of the shared resolver: the target is `Entity` and a
+    binding needs all three arguments. `Aggregate` is just one generic
+    intermediate on the way to `Entity`.
+    """
 
     def __init__(self, cls: type) -> None:
-        self._cls = cls
-
-    def resolve(self) -> list[tuple[Any, ...]]:
-        """Return the distinct (TId, M, S) bindings the class's own bases resolve to."""
-        return self._dedupe(self._from_bases(self._cls, {}))
-
-    @classmethod
-    def _from_bases(cls, owner: type, mapping: dict[Any, Any]) -> list[tuple[Any, ...]]:
-        """Walk the direct bases declared by `owner`, collecting every Entity binding."""
-        found: list[tuple[Any, ...]] = []
-        for base in owner.__dict__.get("__orig_bases__", owner.__bases__):
-            found += cls._walk(base, mapping)
-        return found
-
-    @classmethod
-    def _walk(cls, base: Any, mapping: dict[Any, Any]) -> list[tuple[Any, ...]]:
-        """Resolve one base to the (TId, M, S) arguments of `Entity`, if it leads there.
-
-        `mapping` says which argument each TypeVar of the class that declared
-        `base` received, so a generic intermediate such as `User[M, S]` hands its
-        arguments up the chain until `Entity[...]` is reached. `Aggregate` is just
-        one such intermediate.
-        """
-        origin = get_origin(base) or base
-        if not (isinstance(origin, type) and issubclass(origin, Entity)):
-            return []
-        args = tuple(cls._subst(a, mapping) for a in get_args(base))
-        if origin is Entity:
-            return [args] if len(args) == 3 else []
-        params = getattr(origin, "__parameters__", ())
-        if not params:  # a plain class: its binding, if any, is inherited
-            return []
-        # An unsubscripted generic maps to {}, so its TypeVars stay open.
-        return cls._from_bases(origin, dict(zip(params, args)))
-
-    @classmethod
-    def _subst(cls, arg: Any, mapping: dict[Any, Any]) -> Any:
-        """Replace known TypeVars in a type argument, also inside generic aliases."""
-        if isinstance(arg, TypeVar):
-            return mapping.get(arg, arg)
-        params = getattr(arg, "__parameters__", ())
-        if params and get_origin(arg) is not None:  # an alias such as Snap[M]
-            return arg[tuple(cls._subst(p, mapping) for p in params)]
-        return arg
-
-    @staticmethod
-    def _dedupe(found: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
-        """Drop repeated resolutions.
-
-        Arguments are compared by their origin class, because that is what gets
-        bound: `Snap[str]` and `Snap[int]` are the same snapshot class.
-        """
-        unique: list[tuple[Any, ...]] = []
-        seen: list[tuple[Any, ...]] = []
-        for args in found:
-            key = tuple(get_origin(a) or a for a in args)
-            if key not in seen:
-                seen.append(key)
-                unique.append(args)
-        return unique
-
-
-def _describe(args: tuple[Any, ...]) -> str:
-    return ", ".join(getattr(a, "__qualname__", None) or repr(a) for a in args)
+        super().__init__(cls, Entity, min_args=3)
 
 
 class _TypeBinder:

@@ -11,3 +11,9 @@ wheels/
 .idea/
 site/
 tmp/
+
+# Secretes
+**/.env.*
+!**/.env.*.example
+**/.env
+!**/.env.example

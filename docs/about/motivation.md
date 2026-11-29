@@ -4,7 +4,7 @@ This repository makes Domain-Driven-Design (DDD) practical for FastAPI services.
 
 It provides domain utilities such as Aggregate, Entity, ValueObject and wires them together with Repository and UnitOfWork abstractions, so new projects can start from a tested structure instead of assembling one from scratch.
 
-### Why not just use Active Record (Django, Tortoise ORM)?
+### Why not just use Active Record (Django, Tortoise, Peewee, Piccolo ORMs)?
 
 Django's ORM and Tortoise ORM follow the Active Record pattern: a model class corresponds to a table row and carries its own persistence behavior ("the object saves itself").
 
