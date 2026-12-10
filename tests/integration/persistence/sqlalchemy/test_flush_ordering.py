@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 
 from fast_ddd.application.ports.exceptions import DuplicateError
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
-from tests.integration.persistence.app_models import AppUow, make_token
-from tests.integration.persistence.graph_models import (
+from tests.integration.persistence.sqlalchemy.app_models import AppUow, make_token
+from tests.integration.persistence.sqlalchemy.graph_models import (
     Alpha,
     AlphaORM,
     Beta,

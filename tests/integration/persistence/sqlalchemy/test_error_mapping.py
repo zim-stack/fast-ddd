@@ -15,7 +15,11 @@ from fast_ddd.application.ports.exceptions import (
     TransientError,
 )
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
-from tests.integration.persistence.app_models import AppUow, make_order, make_token
+from tests.integration.persistence.sqlalchemy.app_models import (
+    AppUow,
+    make_order,
+    make_token,
+)
 from tests.unit.infrastructure.persistence.sqlalchemy.models import OrderORM, TokenORM
 
 type Read = Callable[[Any], Any]

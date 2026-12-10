@@ -15,8 +15,8 @@ from sqlalchemy.ext.asyncio import (
 
 from fast_ddd.infrastructure.persistence.outbox import OutboxWriter
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
-from tests.integration.persistence.app_models import AppUow, PlacedMapper
-from tests.integration.persistence.graph_models import GraphBase, GraphUow
+from tests.integration.persistence.sqlalchemy.app_models import AppUow, PlacedMapper
+from tests.integration.persistence.sqlalchemy.graph_models import GraphBase, GraphUow
 from tests.unit.infrastructure.persistence.fake_uow import FakePublisher
 from tests.unit.infrastructure.persistence.sqlalchemy.models import Base
 

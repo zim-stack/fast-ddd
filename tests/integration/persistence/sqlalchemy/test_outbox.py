@@ -13,7 +13,7 @@ from fast_ddd.infrastructure.persistence.outbox import OutboxWriter
 from fast_ddd.infrastructure.persistence.outbox_relay import relay_once
 from fast_ddd.infrastructure.persistence.sqlalchemy import dialects
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
-from tests.integration.persistence.app_models import (
+from tests.integration.persistence.sqlalchemy.app_models import (
     AppUow,
     OrderNoted,
     OrderPlaced,

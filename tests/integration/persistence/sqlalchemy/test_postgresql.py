@@ -28,11 +28,14 @@ from sqlalchemy.ext.asyncio import (
 from fast_ddd.application.ports.exceptions import ConcurrencyError, DuplicateError
 from fast_ddd.infrastructure.persistence.outbox import OutboxWriter
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
-from tests.unit.infrastructure.persistence.domain_models import Invoice, InvoiceSnapshot
-from tests.unit.infrastructure.persistence.sqlalchemy.models import Base, InvoiceORM
-
-from .app_models import AppUow, OrderPlaced, PlacedMapper, make_order, make_token
-from .graph_models import (
+from tests.integration.persistence.sqlalchemy.app_models import (
+    AppUow,
+    OrderPlaced,
+    PlacedMapper,
+    make_order,
+    make_token,
+)
+from tests.integration.persistence.sqlalchemy.graph_models import (
     Alpha,
     Beta,
     Child,
@@ -44,6 +47,8 @@ from .graph_models import (
     NodeSnapshot,
     Parent,
 )
+from tests.unit.infrastructure.persistence.domain_models import Invoice, InvoiceSnapshot
+from tests.unit.infrastructure.persistence.sqlalchemy.models import Base, InvoiceORM
 
 load_dotenv(".env")
 PG_URL = os.environ.get("FAST_DDD_PG_URL")

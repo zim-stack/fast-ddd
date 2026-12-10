@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from fast_ddd.application.ports.exceptions import UnitOfWorkStateError
 from fast_ddd.infrastructure.persistence.sqlalchemy.alchemy_uow import AlchemyUowFactory
 from fast_ddd.infrastructure.persistence.uow_base import UowPhase
-from tests.integration.persistence.app_models import AppUow, make_order
+from tests.integration.persistence.sqlalchemy.app_models import AppUow, make_order
 from tests.unit.infrastructure.persistence.sqlalchemy.models import OrderORM
 
 type Read = Callable[[Any], Any]
