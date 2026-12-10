@@ -143,7 +143,7 @@ class TestRowLocks:
         await seed_order(pg)
         async with pg() as first, pg() as second:
             order = await OrderRepository(first).get_by_id_for_update(1)
-            assert order
+            assert order is not None
             waiting = asyncio.create_task(
                 OrderRepository(second).get_by_id_for_update(1)
             )
@@ -153,7 +153,7 @@ class TestRowLocks:
             order.rename("bob")
             await save(first)  # commit releases the lock
             locked = await asyncio.wait_for(waiting, timeout=5)
-            assert locked
+            assert locked is not None
             assert locked.to_snapshot().customer == "bob"  # sees the committed change
             locked.lines[0].change_quantity(5)
             await save(second)  # no stale write: it re-read under the lock
@@ -162,9 +162,9 @@ class TestRowLocks:
         await seed_order(pg)
         async with pg() as mine, pg() as theirs:
             my_order = await OrderRepository(mine).get_by_id(1)  # read without locking
-            assert my_order
+            assert my_order is not None
             their_order = await OrderRepository(theirs).get_by_id_for_update(1)
-            assert their_order
+            assert their_order is not None
             their_order.rename("bob")
             await save(theirs)
 
@@ -177,9 +177,9 @@ class TestRowLocks:
         async with pg() as mine, pg() as theirs:
             repo = OrderRepository(mine)
             tracked = await repo.get_by_id(1)
-            assert tracked
+            assert tracked is not None
             their_order = await OrderRepository(theirs).get_by_id(1)
-            assert their_order
+            assert their_order is not None
             their_order.add_line("c")
             await save(theirs)
 
@@ -193,7 +193,7 @@ class TestRowLocks:
         async with pg() as uow:
             repo = OrderRepository(uow)
             order = await repo.get_by_id(1)
-            assert order
+            assert order is not None
             order.rename("bob")
 
             with pytest.raises(StaleAggregateError):
@@ -207,7 +207,7 @@ class TestRowLocks:
         await seed_order(pg)
         async with pg() as uow:
             order = await JoinedOrders(uow).get_by_id_for_update(1)
-            assert order
+            assert order is not None
             assert [l._state.sku for l in order.lines] == ["a", "b"]
 
     async def test_polymorphic_aggregates_can_be_locked(self, pg) -> None:
@@ -258,12 +258,12 @@ class TestPostgresTypes:
             await save(uow)
         async with pg() as uow:
             receipt = await ReceiptRepository(uow).get_by_id(rid)
-            assert receipt
+            assert receipt is not None
             receipt.change_amount(9)
             await save(uow)
         async with pg() as uow:
             receipt = await ReceiptRepository(uow).get_by_id(rid)
-            assert receipt
+            assert receipt is not None
             assert receipt.to_snapshot().amount == 9
 
 
@@ -272,7 +272,7 @@ class TestWholeAggregateVersioning:
         await seed_order(pg)
         async with pg() as uow:
             order = await OrderRepository(uow).get_by_id(1)
-            assert order
+            assert order is not None
             order.lines[0].change_quantity(99)
             await save(uow)
         async with pg() as uow:
@@ -284,9 +284,9 @@ class TestWholeAggregateVersioning:
         await seed_order(pg)
         async with pg() as mine, pg() as theirs:
             my_order = await OrderRepository(mine).get_by_id(1)
-            assert my_order
+            assert my_order is not None
             their_order = await OrderRepository(theirs).get_by_id(1)
-            assert their_order
+            assert their_order is not None
             their_order.lines[0].change_quantity(9)
             await save(theirs)
 
@@ -337,7 +337,7 @@ class TestBulkStatements:
         async with pg() as uow:
             repo = TokenRepository(uow)
             tracked = await repo.get_by_id(doomed.id)
-            assert tracked
+            assert tracked is not None
             assert await repo.delete_all_for_user(user_id) == [doomed.id]
             assert uow.identity_map.get_clean(repo._scope, tracked.id) is None
 

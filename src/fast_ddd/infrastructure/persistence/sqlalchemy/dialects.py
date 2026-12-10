@@ -10,6 +10,7 @@ nothing optional, and the optional repository operations raise
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from enum import Enum, auto
 from typing import Any, ClassVar, Protocol
 
 from sqlalchemy import Executable, Table, inspect
@@ -19,6 +20,17 @@ from sqlalchemy.exc import DBAPIError
 InsertIgnoreFactory = Callable[
     [type, Sequence[dict[str, Any]], Sequence[Any]], Executable
 ]
+
+
+class ErrorKind(Enum):
+    """The database errors a unit of work translates for the application layer."""
+
+    UNIQUE_VIOLATION = auto()  # a unique or primary-key constraint rejected the write
+    CONFLICT = auto()  # serialization failure, deadlock, or a busy database: retryable
+
+
+ErrorClassifier = Callable[[DBAPIError], ErrorKind | None]
+"""Decides which `ErrorKind`, if any, a database error is."""
 
 
 class MappedRow(Protocol):
@@ -39,6 +51,12 @@ class DialectCapabilities:
             it inserted, or `None` if the database cannot.
         lock_not_available_sqlstates: SQLSTATE codes meaning "the row is locked
             by someone else", translated into `LockNotAvailableError`.
+        skip_locked: Supports `FOR UPDATE SKIP LOCKED`, which lets several
+            outbox relays take different rows without waiting for each other.
+        serializes_writers: Only one writer runs at a time (SQLite), so a
+            relay does not need row locks to avoid taking the same record twice.
+        classify_error: Recognises the database's unique-violation and
+            conflict errors, for translation into application errors.
     """
 
     row_locks: bool = False
@@ -46,6 +64,9 @@ class DialectCapabilities:
     sequences: bool = False
     insert_ignore: InsertIgnoreFactory | None = None
     lock_not_available_sqlstates: frozenset[str] = field(default_factory=frozenset)
+    skip_locked: bool = False
+    serializes_writers: bool = False
+    classify_error: ErrorClassifier | None = None
 
 
 def _postgresql_insert_ignore(
@@ -82,6 +103,46 @@ def _sqlite_insert_ignore(
     )
 
 
+_POSTGRESQL_ERRORS: dict[str, ErrorKind] = {
+    "23505": ErrorKind.UNIQUE_VIOLATION,  # unique_violation
+    "40001": ErrorKind.CONFLICT,  # serialization_failure
+    "40P01": ErrorKind.CONFLICT,  # deadlock_detected
+}
+
+
+def _postgresql_classify(exc: DBAPIError) -> ErrorKind | None:
+    code = sqlstate_of(exc)
+    return None if code is None else _POSTGRESQL_ERRORS.get(code)
+
+
+_SQLITE_UNIQUE_ERRORS = frozenset(
+    {"SQLITE_CONSTRAINT_UNIQUE", "SQLITE_CONSTRAINT_PRIMARYKEY"}
+)
+_SQLITE_BUSY_PREFIXES = ("SQLITE_BUSY", "SQLITE_LOCKED")
+
+
+def _sqlite_error_name(exc: DBAPIError) -> str | None:
+    """`sqlite_errorname` of the driver error (Python 3.11+), if present."""
+    err: BaseException | None = exc.orig
+    while err is not None:
+        name = getattr(err, "sqlite_errorname", None)
+        if isinstance(name, str):
+            return name
+        err = err.__cause__
+    return None
+
+
+def _sqlite_classify(exc: DBAPIError) -> ErrorKind | None:
+    name = _sqlite_error_name(exc)
+    if name is None:
+        return None
+    if name in _SQLITE_UNIQUE_ERRORS:
+        return ErrorKind.UNIQUE_VIOLATION
+    if name.startswith(_SQLITE_BUSY_PREFIXES):
+        return ErrorKind.CONFLICT
+    return None
+
+
 _REGISTRY: dict[str, DialectCapabilities] = {
     "postgresql": DialectCapabilities(
         row_locks=True,
@@ -89,9 +150,15 @@ _REGISTRY: dict[str, DialectCapabilities] = {
         sequences=True,
         insert_ignore=_postgresql_insert_ignore,
         lock_not_available_sqlstates=frozenset({"55P03"}),  # lock_not_available
+        skip_locked=True,
+        classify_error=_postgresql_classify,
     ),
     # SQLite locks the whole database, not rows: SELECT ... FOR UPDATE does not exist.
-    "sqlite": DialectCapabilities(insert_ignore=_sqlite_insert_ignore),
+    "sqlite": DialectCapabilities(
+        insert_ignore=_sqlite_insert_ignore,
+        serializes_writers=True,
+        classify_error=_sqlite_classify,
+    ),
 }
 
 _NOTHING = DialectCapabilities()

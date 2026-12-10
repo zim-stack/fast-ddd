@@ -244,7 +244,7 @@ class TestQueries:
         await save(uow)
         repo = TokenRepository(uow)
         loaded = await repo.get_by_id(token.id)
-        assert loaded
+        assert loaded is not None
         repo.remove(loaded)
 
         assert await repo.get_by_id(token.id) is None
@@ -269,7 +269,7 @@ class TestQueries:
         await save(uow)
 
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         assert [l._state.sku for l in order.lines] == ["a", "b"]
 
     async def test_without_load_options_the_lazy_raise_relationship_is_hit(
@@ -339,7 +339,7 @@ class TestCommands:
         await save(uow)
         repo = OrderRepository(uow)
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         await save(uow)
 
@@ -370,7 +370,7 @@ class TestCommands:
         uow.session.expunge_all()
 
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         await flush(uow)  # read-only: nothing is written, so nothing is validated
 
         order.add_line("a")  # but a real change re-checks the rule when writing
@@ -384,7 +384,7 @@ class TestCommands:
         await save(uow)
         repo = OrderRepository(uow)
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         repo.remove(order)
 
         await save(uow)
@@ -410,7 +410,7 @@ class TestCommands:
         OrderRepository(uow).add(make_order(1, "ann", "a", "b"))
         await save(uow)
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.lines[0].change_quantity(5)
         order.remove_line(2)
         order.add_line("c", 3)
@@ -465,7 +465,7 @@ class TestPolymorphism:
         )
         await save(uow)
         candidate = await UserRepository(uow).get_by_id(cid)
-        assert candidate
+        assert candidate is not None
 
         candidate.rename("anna")  # base table
         candidate._state.resume_url = "cv2"  # child table
@@ -487,7 +487,7 @@ class TestPolymorphism:
         await save(uow)
         repo = UserRepository(uow)
         user = await repo.get_by_id(rid)
-        assert user
+        assert user is not None
         repo.remove(user)
 
         await save(uow)
@@ -507,13 +507,13 @@ class TestValueObjectIds:
         async with open_uow() as other:
             repo = ReceiptRepository(other)
             receipt = await repo.get_by_id(rid)
-            assert receipt
+            assert receipt is not None
             receipt.change_amount(9)
             await save(other)
 
         async with open_uow() as other:
             receipt = await ReceiptRepository(other).get_by_id(rid)
-            assert receipt
+            assert receipt is not None
             assert receipt.to_snapshot().amount == 9
 
     async def test_the_identity_map_works_with_value_object_ids(
@@ -587,7 +587,7 @@ class TestBulkStatements:
         await save(uow)
         repo = TokenRepository(uow)
         tracked = await repo.get_by_id(drop.id)
-        assert tracked
+        assert tracked is not None
         await repo.get_by_id(keep.id)
 
         deleted = await repo.delete_all_for_user(user_id)
@@ -609,7 +609,7 @@ class TestBulkStatements:
         await save(uow)
         repo = TokenRepository(uow)
         stored = await repo.get_by_id(token.id)
-        assert stored
+        assert stored is not None
         repo.remove(stored)
 
         await repo.delete_all_for_user(user_id)
@@ -674,7 +674,7 @@ class TestBulkStatements:
         await repo.insert_new([fresh, make_token("dup")])
 
         entry = uow.identity_map.get_entry(repo._scope, fresh.id)
-        assert entry
+        assert entry is not None
         assert entry.status is Status.INSERTED_FOR_EVENTS_ONLY
         assert len(uow.identity_map.pull_domain_events()) == 1
         assert (

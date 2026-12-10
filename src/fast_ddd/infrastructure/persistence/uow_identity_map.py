@@ -15,20 +15,30 @@ Three properties matter:
   is remembered as a *baseline*. At commit only aggregates whose current
   snapshot differs from the baseline are written, so merely reading an
   aggregate costs no write, no version bump and no invariant validation.
+* **Events come out in a stable order.** Each aggregate's own events always
+  keep the order they were recorded in. Across aggregates they are merged by
+  `occurred_at`, with ties broken by registration order (see
+  `pull_recorded_events`).
+
+Everything here requires an open transaction: registering, loading or removing
+an aggregate outside one raises `UnitOfWorkStateError`, because changes made
+then would silently never be written.
 """
 
-import logging
+import heapq
 from collections.abc import Callable, Hashable, Iterable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import Enum, auto
 from typing import Any
 
+from fast_ddd.application.ports.exceptions import UnitOfWorkStateError
 from fast_ddd.domain.aggregate import Aggregate
 from fast_ddd.domain.entity import Entity
 from fast_ddd.domain.events import DomainEvent
 from fast_ddd.infrastructure.persistence.mapper import AggregateMapper
 
-logger = logging.getLogger(__name__)
+_EPOCH = datetime.min.replace(tzinfo=UTC)  # events without a timestamp sort first
 
 
 class Status(Enum):
@@ -60,6 +70,29 @@ class Entry:
     status: Status
     scope: type
     baseline: object | None = None  # snapshot at load time (CLEAN entries)
+
+
+@dataclass(frozen=True)
+class RecordedEvent:
+    """A domain event together with the aggregate that recorded it.
+
+    Attributes:
+        event: The domain event.
+        aggregate_type: Class name of the aggregate that recorded it.
+        aggregate_id: That aggregate's id as a string.
+    """
+
+    event: DomainEvent
+    aggregate_type: str
+    aggregate_id: str
+
+
+def _occurred_at(event: object) -> datetime:
+    """When an event occurred, as an aware datetime, for ordering."""
+    stamp = getattr(event, "occurred_at", None)
+    if not isinstance(stamp, datetime):
+        return _EPOCH
+    return stamp if stamp.tzinfo is not None else stamp.replace(tzinfo=UTC)
 
 
 def capture_snapshot(agg: Aggregate) -> object:
@@ -101,7 +134,7 @@ class UowIdentityMap:
         """Register a brand-new aggregate. Called by repositories from `add()`.
 
         Raises:
-            RuntimeError: If there is no active transaction.
+            UnitOfWorkStateError: If there is no active transaction.
             ValueError: If the aggregate is already tracked.
         """
         self._ensure_transaction(agg)
@@ -122,16 +155,12 @@ class UowIdentityMap:
         the baseline for change detection.
 
         Raises:
+            UnitOfWorkStateError: If there is no active transaction. A loaded
+                aggregate that is changed outside one would never be written.
             ValueError: If the aggregate is already tracked. Overwriting an
                 entry would silently lose a pending insert or delete.
         """
-        if not self._in_transaction():
-            logger.warning(
-                "Loading aggregate %s(%s) outside of transaction. "
-                "Updates will not be persisted.",
-                agg.__class__.__name__,
-                agg.id,
-            )
+        self._ensure_transaction(agg)
         key = (mapper.identity_scope, agg.id)
         existing = self._map.get(key)
         if existing is not None:
@@ -250,21 +279,40 @@ class UowIdentityMap:
     def clear(self) -> None:
         self._map.clear()
 
-    def pull_domain_events(self) -> list[DomainEvent]:
-        """Collect (and clear) the domain events of every tracked aggregate."""
-        return [
-            event
+    def pull_recorded_events(self) -> list[RecordedEvent]:
+        """Collect (and clear) the events of every tracked aggregate, in order.
+
+        Order guarantee: each aggregate's events keep the order in which they
+        were recorded, always. Across aggregates the events are merged by
+        `occurred_at`, ties going to the aggregate registered first. This is a
+        k-way merge, not a sort, so a wall clock that steps backwards can never
+        reorder one aggregate's own events.
+
+        Events that carry no `occurred_at` (anything not derived from
+        `BaseEvent`) count as the earliest possible time, which leaves them in
+        registration order.
+        """
+        streams = [
+            [
+                RecordedEvent(event, type(agg).__name__, str(agg.id))
+                for event in agg.pull_domain_events()
+            ]
             for agg in self._touched_aggregates
-            for event in agg.pull_domain_events()
         ]
+        return list(heapq.merge(*streams, key=lambda r: _occurred_at(r.event)))
+
+    def pull_domain_events(self) -> list[DomainEvent]:
+        """Like `pull_recorded_events`, but only the events themselves."""
+        return [recorded.event for recorded in self.pull_recorded_events()]
 
     # -- Private helpers ------------------------------------------------------------------------
 
     def _ensure_transaction(self, agg: Aggregate) -> None:
         if not self._in_transaction():
-            raise RuntimeError(
+            raise UnitOfWorkStateError(
                 f"Cannot register {agg.__class__.__name__}({agg.id}) — "
-                f"no active transaction. Did you forget `async with uow:`?"
+                f"no active transaction. Did you forget `async with uow:`, "
+                f"or are you using a repository after its block ended?"
             )
 
     @property

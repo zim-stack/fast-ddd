@@ -1,10 +1,13 @@
-import logging
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 
+from fast_ddd.application.ports.exceptions import UnitOfWorkStateError
+from fast_ddd.domain.events import DomainEvent
 from fast_ddd.infrastructure.persistence.uow_identity_map import (
+    RecordedEvent,
     Status,
     UowIdentityMap,
     capture_snapshot,
@@ -66,14 +69,24 @@ class TestRegistration:
         with pytest.raises(RuntimeError, match="no active transaction"):
             imap.register_removed(make_order(), OrderMapper())
 
-    def test_loading_outside_a_transaction_only_warns(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
+    def test_loading_outside_a_transaction_is_rejected(self) -> None:
+        # A loaded aggregate changed outside a transaction would never be written.
         imap = UowIdentityMap(lambda: False)
-        with caplog.at_level(logging.WARNING):
+
+        with pytest.raises(UnitOfWorkStateError, match="no active transaction"):
             imap.register_clean(make_order(), OrderRow(1, "ann"), OrderMapper())
 
-        assert "outside of transaction" in caplog.text
+        assert list(imap.values()) == []
+
+    def test_registration_errors_are_state_errors_and_still_runtime_errors(
+        self,
+    ) -> None:
+        imap = UowIdentityMap(lambda: False)
+
+        with pytest.raises(RuntimeError):
+            imap.register_new(make_order(), OrderMapper())
+        with pytest.raises(UnitOfWorkStateError):
+            imap.register_removed(make_order(), OrderMapper())
 
     def test_a_tracked_aggregate_cannot_be_registered_as_loaded(
         self, imap: UowIdentityMap
@@ -93,8 +106,8 @@ class TestScopedIds:
         imap.register_new(Invoice(InvoiceSnapshot(id=1, number="A-1")), InvoiceMapper())
         order_entry = imap.get_entry(ORDER_SCOPE, 1)
         invoice_entry = imap.get_entry(INVOICE_SCOPE, 1)
-        assert order_entry
-        assert invoice_entry
+        assert order_entry is not None
+        assert invoice_entry is not None
         assert order_entry.agg.__class__ is Order
         assert invoice_entry.agg.__class__ is Invoice
         assert len(list(imap.values())) == 2
@@ -153,7 +166,7 @@ class TestLookups:
         imap.register_clean(order, row, OrderMapper())
         imap.register_removed(order, OrderMapper())
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert entry.orm is row
 
     def test_removing_an_aggregate_added_in_the_same_unit_has_nothing_to_delete(
@@ -164,7 +177,7 @@ class TestLookups:
         imap.register_removed(order, OrderMapper())
 
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert entry.status is Status.REMOVED and entry.orm is None
 
 
@@ -174,7 +187,7 @@ class TestChangeDetection:
     ) -> None:
         imap.register_clean(make_order(), OrderRow(1, "ann"), OrderMapper())
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert not imap.has_changed(entry)
 
     def test_a_modified_aggregate_has_changed(self, imap: UowIdentityMap) -> None:
@@ -183,7 +196,7 @@ class TestChangeDetection:
 
         order.rename("bob")
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert imap.has_changed(entry)
 
     def test_a_change_inside_an_inner_entity_is_detected(
@@ -195,7 +208,7 @@ class TestChangeDetection:
 
         order.lines[0].change_quantity(5)
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert imap.has_changed(entry)
 
     def test_changing_a_value_back_is_not_a_change(self, imap: UowIdentityMap) -> None:
@@ -205,7 +218,7 @@ class TestChangeDetection:
         order.rename("bob")
         order.rename("ann")
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert not imap.has_changed(entry)
 
     def test_only_loaded_aggregates_can_have_changed(
@@ -213,7 +226,7 @@ class TestChangeDetection:
     ) -> None:
         imap.register_new(make_order(), OrderMapper())
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert not imap.has_changed(entry)
 
     def test_detection_does_not_validate_invariants(self, imap: UowIdentityMap) -> None:
@@ -221,7 +234,7 @@ class TestChangeDetection:
         order = Order(OrderSnapshot(id=1, customer=""))
         imap.register_clean(order, OrderRow(1, ""), OrderMapper())
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert not imap.has_changed(entry)
         with pytest.raises(InvariantViolation):
             order.to_snapshot()  # writing would still be refused
@@ -236,7 +249,7 @@ class TestChangeDetection:
         imap.register_clean(order, OrderRow(1, "ann"), OrderMapper())
         order.rename("bob")
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         imap.rebaseline(entry)
 
         assert not imap.has_changed(entry)
@@ -248,7 +261,7 @@ class TestEviction:
         imap.register_removed(make_order(2), OrderMapper())
 
         evicted = imap.evict(ORDER_SCOPE, [1, 2, 99])
-        assert evicted
+
         assert sorted(evicted) == [1, 2]  # 99 was not tracked
         assert list(imap.values()) == []
 
@@ -305,7 +318,7 @@ class TestUnitOfWorkApi:
         imap.register_inserted_for_events(order, OrderMapper())
 
         entry = imap.get_entry(ORDER_SCOPE, 1)
-        assert entry
+        assert entry is not None
         assert entry.status is Status.INSERTED_FOR_EVENTS_ONLY and entry.mapper is None
         with pytest.raises(ValueError, match="cannot also register"):
             imap.register_inserted_for_events(order, OrderMapper())
@@ -324,3 +337,108 @@ class TestUnitOfWorkApi:
         imap.clear()
 
         assert list(imap.values()) == []
+
+
+@dataclass(frozen=True, kw_only=True)
+class Stamped(DomainEvent):
+    label: str
+
+
+def stamped(label: str, seconds: int) -> Stamped:
+    return Stamped(
+        label=label,
+        occurred_at=datetime(2030, 1, 1, tzinfo=UTC) + timedelta(seconds=seconds),
+    )
+
+
+def order_with(id_: int, *events: Stamped) -> Order:
+    order = make_order(id_)
+    for event in events:
+        order.record_event(event)
+    return order
+
+
+def labels(events: list[RecordedEvent]) -> list[str]:
+    return [e.event.label for e in events if isinstance(e.event, Stamped)]
+
+
+class TestEventOrdering:
+    """Each aggregate's own order is kept; across aggregates events merge by time."""
+
+    def test_events_of_different_aggregates_are_interleaved_by_time(
+        self, imap: UowIdentityMap
+    ) -> None:
+        imap.register_new(
+            order_with(1, stamped("a1", 1), stamped("a3", 3)), OrderMapper()
+        )
+        imap.register_new(order_with(2, stamped("b2", 2)), OrderMapper())
+
+        assert labels(imap.pull_recorded_events()) == ["a1", "b2", "a3"]
+
+    def test_registration_order_does_not_override_time(
+        self, imap: UowIdentityMap
+    ) -> None:
+        imap.register_new(
+            order_with(1, stamped("late", 9)), OrderMapper()
+        )  # registered first
+        imap.register_new(order_with(2, stamped("early", 1)), OrderMapper())
+
+        assert labels(imap.pull_recorded_events()) == ["early", "late"]
+
+    def test_an_aggregates_own_order_survives_a_clock_that_steps_back(
+        self, imap: UowIdentityMap
+    ) -> None:
+        # A plain sort by time would put a_second (t=1) before a_first (t=5).
+        imap.register_new(
+            order_with(1, stamped("a_first", 5), stamped("a_second", 1)), OrderMapper()
+        )
+        imap.register_new(order_with(2, stamped("b", 3)), OrderMapper())
+
+        assert labels(imap.pull_recorded_events()) == ["b", "a_first", "a_second"]
+
+    def test_ties_go_to_the_aggregate_registered_first(
+        self, imap: UowIdentityMap
+    ) -> None:
+        imap.register_new(order_with(1, stamped("a", 4)), OrderMapper())
+        imap.register_new(order_with(2, stamped("b", 4)), OrderMapper())
+
+        assert labels(imap.pull_recorded_events()) == ["a", "b"]
+
+    def test_events_without_a_timestamp_keep_registration_order(
+        self, imap: UowIdentityMap
+    ) -> None:
+        first, second = make_order(1), make_order(2)
+        first.rename("x")  # plain events: no occurred_at
+        second.rename("y")
+        imap.register_new(first, OrderMapper())
+        imap.register_new(second, OrderMapper())
+
+        assert [e.aggregate_id for e in imap.pull_recorded_events()] == ["1", "2"]
+
+    def test_naive_timestamps_are_treated_as_utc(self, imap: UowIdentityMap) -> None:
+        naive = Stamped(label="naive", occurred_at=datetime(2030, 1, 1, 0, 0, 2))
+        imap.register_new(order_with(1, naive), OrderMapper())
+        imap.register_new(order_with(2, stamped("aware", 1)), OrderMapper())
+
+        assert labels(imap.pull_recorded_events()) == ["aware", "naive"]
+
+    def test_each_event_remembers_its_aggregate(self, imap: UowIdentityMap) -> None:
+        imap.register_new(order_with(42, stamped("x", 1)), OrderMapper())
+
+        (recorded,) = imap.pull_recorded_events()
+
+        assert (recorded.aggregate_type, recorded.aggregate_id) == ("Order", "42")
+
+    def test_pulling_clears_the_events(self, imap: UowIdentityMap) -> None:
+        imap.register_new(order_with(1, stamped("x", 1)), OrderMapper())
+        imap.pull_recorded_events()
+
+        assert imap.pull_recorded_events() == []
+
+    def test_pull_domain_events_uses_the_same_order(self, imap: UowIdentityMap) -> None:
+        imap.register_new(order_with(1, stamped("a", 2)), OrderMapper())
+        imap.register_new(order_with(2, stamped("b", 1)), OrderMapper())
+
+        events = imap.pull_domain_events()
+
+        assert [e.label for e in events if isinstance(e, Stamped)] == ["b", "a"]

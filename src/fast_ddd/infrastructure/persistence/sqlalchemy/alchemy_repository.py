@@ -178,12 +178,21 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
 
     def __init__(self, uow: AlchemyUowLike) -> None:
         self._uow = uow
-        self._session = uow.session
         prepared = self._prepare()
         self._mapper: AlchemyMapperAdapter[Any, Any] = AlchemyMapperAdapter(
             prepared.mapper_cls(), version_attr=prepared.version_attr
         )
         self._scope = self._mapper.identity_scope
+
+    @property
+    def _session(self) -> AsyncSession:
+        """The unit of work's session, read on EVERY use.
+
+        Reading it through the unit of work (instead of keeping a reference)
+        is what makes a repository used outside its transaction fail with
+        `UnitOfWorkStateError`, rather than silently starting a new one.
+        """
+        return self._uow.session
 
     @classmethod
     def validate(cls) -> None:
@@ -325,6 +334,7 @@ class AlchemyRepository[A: Aggregate, O: AggregateOrmT, I = UUID](
         self._uow.identity_map.rebaseline(entry)
         return cast(A, entry.agg)
 
+    @override
     async def next_id(self) -> I:
         """A fresh id: a `uuid4` for UUID ids, a sequence value otherwise.
 

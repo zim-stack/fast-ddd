@@ -83,7 +83,7 @@ class TestWholeAggregateVersioning:
     ) -> None:
         await seeded(uow)
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.lines[0].change_quantity(99)
         await save(uow)
 
@@ -94,7 +94,7 @@ class TestWholeAggregateVersioning:
     ) -> None:
         await seeded(uow)
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         await save(uow)
 
@@ -105,7 +105,7 @@ class TestWholeAggregateVersioning:
     ) -> None:
         await seeded(uow)
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         order.lines[0].change_quantity(99)
         order.add_line("c")
@@ -118,7 +118,7 @@ class TestWholeAggregateVersioning:
     ) -> None:
         await seeded(uow)
         order = await OrderRepository(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.remove_line(2)
         await save(uow)
 
@@ -138,7 +138,7 @@ class TestWholeAggregateVersioning:
         await seeded(uow)
         for quantity in (5, 6, 7):
             order = await OrderRepository(uow).get_by_id(1)
-            assert order
+            assert order is not None
             order.lines[0].change_quantity(quantity)
             await save(uow)
 
@@ -158,10 +158,10 @@ class TestConflictDetection:
     ) -> None:
         await seeded(uow)
         mine = await OrderRepository(uow).get_by_id(1)
-        assert mine
+        assert mine is not None
         async with open_uow() as other:
             theirs = await OrderRepository(other).get_by_id(1)
-            assert theirs
+            assert theirs is not None
             theirs.lines[0].change_quantity(9)  # a DIFFERENT child than mine
             await save(other)
 
@@ -175,10 +175,10 @@ class TestConflictDetection:
     ) -> None:
         await seeded(uow)
         mine = await OrderRepository(uow).get_by_id(1)
-        assert mine
+        assert mine is not None
         async with open_uow() as other:
             theirs = await OrderRepository(other).get_by_id(1)
-            assert theirs
+            assert theirs is not None
             theirs.rename("bob")
             await save(other)
 
@@ -192,10 +192,10 @@ class TestConflictDetection:
     ) -> None:
         await seeded(uow)
         mine = await OrderRepository(uow).get_by_id(1)
-        assert mine
+        assert mine is not None
         async with open_uow() as other:
             theirs = await OrderRepository(other).get_by_id(1)
-            assert theirs
+            assert theirs is not None
             theirs.rename("bob")
             await save(other)
 
@@ -210,12 +210,12 @@ class TestConflictDetection:
         await seeded(uow)
         async with open_uow() as other:
             theirs = await OrderRepository(other).get_by_id(1)
-            assert theirs
+            assert theirs is not None
             theirs.lines[0].change_quantity(9)
             await save(other)
 
         mine = await OrderRepository(uow).get_by_id(1)  # read AFTER their commit
-        assert mine
+        assert mine is not None
         mine.lines[1].change_quantity(7)
         await save(uow)
 
@@ -232,7 +232,7 @@ class TestPolymorphicVersioning:
         )
         await save(uow)
         candidate = await UserRepository(uow).get_by_id(cid)
-        assert candidate
+        assert candidate is not None
         candidate._state.resume_url = "cv2"  # only candidates.resume_url changes
         await save(uow)
 
@@ -247,10 +247,10 @@ class TestPolymorphicVersioning:
         )
         await save(uow)
         mine = await UserRepository(uow).get_by_id(cid)
-        assert mine
+        assert mine is not None
         async with open_uow() as other:
             theirs = await UserRepository(other).get_by_id(cid)
-            assert theirs
+            assert theirs is not None
             theirs.rename("anna")
             await save(other)
 
@@ -266,7 +266,7 @@ class TestOptingOut:
     ) -> None:
         await seeded(uow, UnversionedOrders)
         order = await UnversionedOrders(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.lines[0].change_quantity(99)
         await save(uow)
 
@@ -279,7 +279,7 @@ class TestOptingOut:
         # optimistic locking entirely, leave VersionedMixin off the model.
         await seeded(uow, UnversionedOrders)
         order = await UnversionedOrders(uow).get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         await save(uow)
 
