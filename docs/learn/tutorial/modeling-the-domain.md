@@ -26,7 +26,9 @@ An aggregate in {{ project_name }} is made of three classes:
 | **Snapshot** | no | A frozen copy of the state. This is what you store, publish or hand to other layers. |
 | **Aggregate** | yes | Identity and behavior. Built from a snapshot and able to produce one. |
 
-Start with the status and the imports shared by both flavors:
+Create the module `shop/domain/order.py` (with an empty `__init__.py` in each
+package folder, see [the project layout](index.md#how-to-follow-along)) and start
+with the status and the imports shared by both flavors:
 
 ```python
 from enum import StrEnum
@@ -186,8 +188,15 @@ You get the error when you import the module, not on the first request.
 
 ## Test it
 
-```python
+Save the tests in a separate file. Every chapter adds to it, and `pytest` should
+pass at the end of each one:
+
+```python title="tests/test_order.py"
+from uuid import uuid4
+
 import pytest
+
+from shop.domain.order import Order, OrderStatus
 
 
 def test_a_new_order_is_a_draft() -> None:
@@ -207,7 +216,7 @@ def test_snapshots_cannot_be_changed() -> None:
     snapshot = Order.create(customer_id=uuid4()).to_snapshot()
 
     with pytest.raises(AttributeError):
-        snapshot.status = OrderStatus.PLACED  # type: ignore[misc]
+        setattr(snapshot, "status", OrderStatus.PLACED)
 ```
 
 No database, no fixtures, no mocking: the domain model is plain Python.

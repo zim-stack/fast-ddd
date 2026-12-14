@@ -9,7 +9,6 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import ForeignKey, String, TypeDecorator, Uuid
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from unit.persistence.sqlalchemy.models import TokenORM
 
 from fast_ddd.domain.aggregate import Aggregate
 from fast_ddd.domain.flavors.dataclass_models import DataclassSnapshot, DataclassState
@@ -19,6 +18,7 @@ from fast_ddd.infrastructure.persistence.sqlalchemy.orm import (
     VersionedMixin,
 )
 from fast_ddd.infrastructure.persistence.testing import assert_mapper_round_trip
+from tests.unit.infrastructure.persistence.sqlalchemy.models import TokenORM
 
 from ..domain_models import Token, TokenSnapshot
 from .models import (

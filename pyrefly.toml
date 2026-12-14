@@ -7,6 +7,5 @@ infer-with-first-use = false
 
 search-path = [
     "src", # src is default
-    "tests",
-#    "scripts"
+    ".", #  # project root, so from tests resolves
 ]

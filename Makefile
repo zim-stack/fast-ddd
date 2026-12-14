@@ -10,10 +10,15 @@ docs.install: ## Example install docs dependency
 docs.serve: ## Start docs server
 	uv run mkdocs serve
 
+# if using drawio diagrams
+# ensure that alt text matches the page names inside the diagram,
+# which are the tabs at the bottom of the draw.io editor,
+# otherwise you get "Found 0 results for page name" warning and strict mode will fail the build
 .PHONY: docs.build
 docs.build: ## Generate static docs site
 	uv run mkdocs build --strict
 
+VERSION ?= 0.1.0
 .PHONY: docs.release
 docs.release: ## Publish a versioned docs release. Usage: make docs.release VERSION=0.1.0
 	uv run mike deploy --push --update-aliases $(VERSION) latest
@@ -40,6 +45,10 @@ docs.list-versions: ## List all published docs versions on gh-pages
 docs.pygmentize-css: ## Generate light and dark Pygments CSS for MkDocs Material (uses DARK and LIGHT style names from https://pygments-styles.org)
 	uv run pygmentize -S $(DARK) -f html -a '[data-md-color-scheme="slate"] .highlight' > docs/_stylesheets/code-dark.css
 	uv run pygmentize -S $(LIGHT) -f html -a '[data-md-color-scheme="default"] .highlight' > docs/_stylesheets/code-light.css
+
+.PHONY: test-docs
+docs.test: ## Verify that the code and links in your documentation actually work, so examples don't silently go stale
+	uv run tools/docs_check.py docs
 
 # -------------------------------------------
 # Code quality

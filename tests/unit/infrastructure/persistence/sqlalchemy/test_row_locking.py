@@ -71,7 +71,7 @@ class TestLoading:
         await seed(uow)
         repo = OrderRepository(uow)
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         repo.remove(order)
 
         assert await repo.get_by_id_for_update(1) is None
@@ -84,10 +84,10 @@ class TestRefreshingTrackedAggregates:
         await seed(uow)
         repo = OrderRepository(uow)
         mine = await repo.get_by_id(1)
-        assert mine
+        assert mine is not None
         async with open_uow() as other:
             theirs = await OrderRepository(other).get_by_id(1)
-            assert theirs
+            assert theirs is not None
             theirs.rename("bob")
             theirs.add_line("c")
             await save(other)
@@ -110,14 +110,14 @@ class TestRefreshingTrackedAggregates:
         await repo.get_by_id(1)
         async with open_uow() as other:
             other_order = await OrderRepository(other).get_by_id(1)
-            assert other_order
+            assert other_order is not None
             other_order.rename("bob")
             await save(other)
 
         await repo.get_by_id_for_update(1)
 
         entry = uow.identity_map.get_entry(repo._scope, 1)
-        assert entry
+        assert entry is not None
         assert not uow.identity_map.has_changed(entry)
 
     async def test_pending_domain_events_survive_the_refresh(
@@ -126,11 +126,11 @@ class TestRefreshingTrackedAggregates:
         await seed(uow)
         repo = OrderRepository(uow)
         mine = await repo.get_by_id(1)
-        assert mine
+        assert mine is not None
         mine.record_event(OrderRenamed(order_id=1))  # an event with no state change
         async with open_uow() as other:
             other_order = await OrderRepository(other).get_by_id(1)
-            assert other_order
+            assert other_order is not None
             other_order.rename("bob")
             await save(other)
 
@@ -150,18 +150,18 @@ class TestRefreshingTrackedAggregates:
         await repo.get_by_id(1)
         async with open_uow() as other:
             other_order = await OrderRepository(other).get_by_id(1)
-            assert other_order
+            assert other_order is not None
             other_order.rename("bob")
             await save(other)
 
         locked = await repo.get_by_id_for_update(1)
-        assert locked
+        assert locked is not None
         locked.lines[0].change_quantity(5)
         await save(uow)  # would raise StaleDataError on the stale version
 
         async with open_uow() as check:
             final = await OrderRepository(check).get_by_id(1)
-        assert final
+        assert final is not None
         snapshot = final.to_snapshot()
         assert snapshot.customer == "bob" and snapshot.lines[0].quantity == 5
 
@@ -170,7 +170,7 @@ class TestRefreshingTrackedAggregates:
         repo = OrderRepository(uow)
         await repo.get_by_id(1)
         entry = uow.identity_map.get_entry(repo._scope, 1)
-        assert entry
+        assert entry is not None
         orm_before = entry.orm
 
         await repo.get_by_id_for_update(1)
@@ -185,7 +185,7 @@ class TestRefusals:
         await seed(uow)
         repo = OrderRepository(uow)
         mine = await repo.get_by_id(1)
-        assert mine
+        assert mine is not None
         mine.rename("bob")
 
         with pytest.raises(StaleAggregateError, match="has unsaved changes"):

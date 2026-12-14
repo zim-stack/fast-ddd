@@ -4,6 +4,9 @@ from dataclasses import dataclass
 
 from fast_ddd.common import BaseEvent
 
+# Todo: note that application events are optional and used mainly for observability
+#   InProcessEvent = DomainEvent | ApplicationEvent
+
 
 @dataclass(frozen=True, kw_only=True)
 class ApplicationEvent(BaseEvent):

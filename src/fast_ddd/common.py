@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 @dataclass(frozen=True, kw_only=True)
 class BaseEvent:
-    """Base class for domain events.
+    """Base class for all events.
 
     Instances are immutable. Every event gets a unique identifier and a
     UTC timestamp automatically, so subclasses only add their own fields.

@@ -133,3 +133,26 @@ def test_postgresql_insert_ignore_statement_compiles_with_returning() -> None:
     sql = str(stmt.compile(dialect=postgresql.dialect()))
 
     assert "ON CONFLICT" in sql and "DO NOTHING" in sql and "RETURNING" in sql
+
+
+class TestAdditionalCapabilities:
+    def test_postgresql_can_skip_locked_rows_and_classifies_errors(self) -> None:
+        caps = capabilities_for("postgresql")
+
+        assert caps.skip_locked and caps.classify_error is not None
+        assert not caps.serializes_writers
+
+    def test_sqlite_serializes_writers_instead_of_locking_rows(self) -> None:
+        caps = capabilities_for("sqlite")
+
+        assert caps.serializes_writers and not caps.skip_locked
+        assert caps.classify_error is not None
+
+    def test_unknown_databases_have_none_of_them(self) -> None:
+        caps = capabilities_for("somedb")
+
+        assert (
+            not caps.skip_locked
+            and not caps.serializes_writers
+            and caps.classify_error is None
+        )

@@ -111,7 +111,7 @@ class TestInMemoryRepository:
         repo = InMemoryOrders()
         repo.seed(make_order(1, "ann"))
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         assert repo.snapshots[1].customer == "ann"
         repo.commit()
@@ -122,7 +122,7 @@ class TestInMemoryRepository:
         repo = InMemoryOrders()
         repo.seed(make_order(1, "ann"))
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         order.rename("bob")
         repo.add(make_order(2))
 
@@ -130,14 +130,14 @@ class TestInMemoryRepository:
 
         assert repo.snapshots[1].customer == "ann" and 2 not in repo.snapshots
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         assert order.to_snapshot().customer == "ann"
 
     async def test_removed_aggregates_disappear_on_commit(self) -> None:
         repo = InMemoryOrders()
         repo.seed(make_order(1))
         order = await repo.get_by_id(1)
-        assert order
+        assert order is not None
         repo.remove(order)
 
         assert await repo.get_by_id(1) is None  # not resurrected inside the session
