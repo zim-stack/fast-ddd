@@ -1,3 +1,17 @@
+# How the docs are checked against the code
+
+I wrote a custom checker, `tools/docs_check.py`, using `pytest` and `pytest-asyncio`. It didn't use a docs framework such as `doctest` or a Markdown-testing plugin. For every Markdown page it works like this:
+
+1. It extracts the Python code blocks. A fence with `title="shop/infrastructure/orm.py"` is written to that path, and blocks with the same title are appended in page order.
+2. It assembles them into a real project (`shop/`, `tests/`, `scripts/`) and runs `pytest` on it. For the tutorial it does this at every chapter boundary, so chapter 5 is tested with chapters 1–4 already in place. Pages with dataclass/attrs tabs are run once per flavor.
+3. It runs the `scripts/*.py` blocks and compares their printed output with the text block shown on the page.
+4. For how-to pages that change existing code, it applies the diff shown on the page with `patch` to the finished tutorial project, then runs the tests.
+5. It type-checks the assembled code with `pyrefly` and checks every internal link and heading anchor.
+6. Separately, I loaded each documented module with `griffe` (to confirm every `mkdocstrings` target exists) and rendered the pages with Python-Markdown (to catch broken tables or fences).
+
+The checker finds pages by the `<!-- docs-test: ... -->` comments I left in them. The code the docs call runs against your real modules, so a stale name or signature fails the run. The one thing it can't check is whether the prose says the right thing.
+
+
 **Use plain fenced `python` blocks for most examples, and add invisible comments or fence titles only when you need the checker to handle them differently.** Each use case below shows the syntax and a minimal example.
 
 ### Runnable example
