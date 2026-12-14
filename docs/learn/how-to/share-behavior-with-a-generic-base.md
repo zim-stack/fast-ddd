@@ -20,6 +20,7 @@ tab for your library.
     from uuid import UUID, uuid4
 
     from {{ import_name }}.domain.aggregate import Aggregate
+    from {{ import_name }}.domain.events import DomainEvent
     from {{ import_name }}.domain.flavors.dataclass_models import (
         DataclassSnapshot,
         DataclassState,
@@ -67,6 +68,7 @@ tab for your library.
     import attrs
 
     from {{ import_name }}.domain.aggregate import Aggregate
+    from {{ import_name }}.domain.events import DomainEvent
     from {{ import_name }}.domain.flavors.attrs_models import Snapshot, State
 
 
@@ -110,8 +112,8 @@ Now the shared behavior, in a generic base that is **abstract**, and the
 concrete aggregates that pass their own snapshot and state:
 
 ```python
-@dataclass(frozen=True)
-class UserDeactivated:
+@dataclass(frozen=True, kw_only=True)
+class UserDeactivated(DomainEvent):
     user_id: UUID
 
 
@@ -149,7 +151,8 @@ candidate.deactivate()
 snapshot = candidate.to_snapshot()
 assert type(snapshot) is CandidateSnapshot  # not the base UserSnapshot
 assert snapshot.is_active is False
-assert candidate.pull_domain_events() == [UserDeactivated(user_id=candidate.id)]
+(event,) = candidate.pull_domain_events()
+assert isinstance(event, UserDeactivated) and event.user_id == candidate.id
 
 recruiter = Recruiter(RecruiterSnapshot(id=uuid4(), name="Bob", company="Acme"))
 assert recruiter.welcome_message() == "Welcome, Bob"

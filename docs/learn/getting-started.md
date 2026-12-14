@@ -7,14 +7,16 @@ fast-ddd requires Python 3.13 or newer
 pip install {{ project_name }}
 ```
 
-If you want to declare states and snapshots with attrs, install the attrs extra:
+The core, which is everything in the domain layer, works with the standard library
+only. Two optional extras add what you may need around it:
 
 ```shell
-pip install "fast-ddd[attrs]"
+pip install "fast-ddd[attrs]"       # declare states and snapshots with attrs
+pip install "fast-ddd[sqlalchemy]"  # store aggregates with SQLAlchemy (async)
 ```
 
-The core works with the standard library only. attrs is optional, and
-[Why attrs?](faq/why-attrs.md) explains when it is worth adding.
+[Why attrs?](faq/why-attrs.md) explains when attrs is worth adding. The SQLAlchemy
+extra is first used in [chapter 4 of the tutorial](tutorial/persistence-mapping.md).
 
 ## Quick Start
 <!--
@@ -31,14 +33,15 @@ from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 from {{ import_name }}.domain.aggregate import Aggregate
+from {{ import_name }}.domain.events import DomainEvent
 from {{ import_name }}.domain.flavors.dataclass_models import (
     DataclassSnapshot,
     DataclassState,
 )
 
 
-@dataclass(frozen=True)
-class OrderPlaced:
+@dataclass(frozen=True, kw_only=True)
+class OrderPlaced(DomainEvent):  # an immutable fact, with an id and a timestamp
     order_id: UUID
 
 
@@ -87,7 +90,7 @@ You should see the snapshot, then the recorded event, similar to:
 
 ```text
 OrderSnapshot(id=UUID('...'), customer_id=UUID('...'), placed=True)
-[OrderPlaced(order_id=UUID('...'))]
+[OrderPlaced(event_id=UUID('...'), occurred_at=datetime.datetime(...), order_id=UUID('...'))]
 ```
 
 What just happened:
@@ -96,7 +99,8 @@ What just happened:
 - `OrderSnapshot` is a frozen copy. It is what you hand to storage or to other
   layers, and it is what an aggregate is rebuilt from.
 - `place()` is a **command**: it checks a rule, changes the state and records a
-  **domain event**.
+  **domain event**. Every `DomainEvent` gets a unique `event_id` and an
+  `occurred_at` timestamp for free.
 - No database was involved. The domain model is plain Python.
 
 ### Recommended Project Layout
@@ -114,12 +118,20 @@ src/shop/
 │       ├── order_line.py     # inner entities and value objects
 │       ├── events.py         # domain events
 │       └── errors.py         # domain errors
-└── ...                       # application, persistence and API layers, which
-                              # depend on `domain` and are covered in the tutorial
+├── application/
+│   ├── ports.py              # what the application needs: repositories, unit of work
+│   └── place_order.py        # use cases, one per command
+└── infrastructure/
+    ├── orm.py                # the tables
+    ├── mappers.py            # aggregate <-> rows
+    ├── repositories.py       # repository adapters
+    └── uow.py                # the unit of work
 ```
 
-Group by aggregate (`orders/`, `customers/`, ...) rather than by technical role
-(`entities/`, `events/`, ...). Everything that must change together then lives
-together, and each aggregate stays easy to find and to move.
+Group the domain by aggregate (`orders/`, `customers/`, ...) rather than by technical
+role (`entities/`, `events/`, ...). Everything that must change together then lives
+together, and each aggregate stays easy to find and to move. The arrows only point
+inwards: `infrastructure` and `application` import `domain`, and `domain` imports
+neither.
 
 It works, now go to the [tutorial](tutorial/index.md).

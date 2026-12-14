@@ -30,9 +30,14 @@ pre-push:
   piped: true
   commands:
     test-unit:
+      priority: 1
       run: |
         time uv run pytest -q --tb=short -W error tests/unit
-# Todo uncomment when have tests
-#    test-integration:
-#      run: |
-#        time uv run pytest -x -n auto -q --tb=short -W error tests/integration
+    test-integration:
+      priority: 2
+      run: |
+        time uv run pytest -q --tb=short -W error tests/integration
+    test-docs:
+      priority: 3
+      run: |
+        time uv run tools/docs_check.py docs

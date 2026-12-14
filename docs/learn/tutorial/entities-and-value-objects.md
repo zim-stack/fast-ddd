@@ -248,8 +248,14 @@ assert Money(100, "EUR") != Money(100, "USD")  # different values: different thi
 
 ## Test it
 
-```python
+Add these to `tests/test_order.py` (and extend its imports):
+
+```python title="tests/test_order.py"
+from uuid import uuid4
+
 import pytest
+
+from shop.domain.order import Money, Order, OrderError
 
 
 def test_the_total_adds_up_all_lines() -> None:

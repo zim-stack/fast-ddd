@@ -1,8 +1,3 @@
-
-<!-- 
-trade-offs, CRUD case
--->
-
 # When not to use this
 
 {{ project_name }} is a good fit for services whose business rules are complex
@@ -98,4 +93,6 @@ change that must keep several objects consistent.
 ## Related
 
 - [Motivation](../../about/motivation.md)
+- [Active Record versus a domain model](active-record-vs-domain-model.md)
 - [Entities and aggregates](entities-and-aggregates.md)
+- [Persistence](persistence.md)

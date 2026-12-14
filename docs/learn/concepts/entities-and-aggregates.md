@@ -11,8 +11,9 @@ fit together. If you are new to the library, the
       from earlier ones.
     - A first line such as `# raises TypeError` marks a block that is *meant* to
       fail. The comment names the exception you will see.
-    - Domain events are plain frozen classes here. Use your own `DomainEvent`
-      base class if your project defines one.
+    - Domain events derive from `DomainEvent`, which gives each one an `event_id`
+      and an `occurred_at` timestamp. They are plain dataclasses in both flavors:
+      the attrs and dataclass choice applies to states and snapshots only.
 
 ## The mental model
 
@@ -49,10 +50,13 @@ library you prefer; both behave identically.
     ```python
     from uuid import UUID, uuid4
 
+    from dataclasses import dataclass
+
     import attrs
 
     from {{ import_name }}.domain.aggregate import Aggregate
     from {{ import_name }}.domain.entity import Entity
+    from {{ import_name }}.domain.events import DomainEvent
     from {{ import_name }}.domain.flavors.attrs_models import Snapshot, State
 
 
@@ -98,8 +102,8 @@ library you prefer; both behave identically.
         lines: tuple[OrderLineSnapshot, ...] = ()
 
 
-    @attrs.frozen
-    class OrderPlaced:
+    @dataclass(frozen=True, kw_only=True)
+    class OrderPlaced(DomainEvent):
         order_id: UUID
 
 
@@ -130,6 +134,7 @@ library you prefer; both behave identically.
 
     from {{ import_name }}.domain.aggregate import Aggregate
     from {{ import_name }}.domain.entity import Entity
+    from {{ import_name }}.domain.events import DomainEvent
     from {{ import_name }}.domain.flavors.dataclass_models import (
         DataclassSnapshot,
         DataclassState,
@@ -178,8 +183,8 @@ library you prefer; both behave identically.
         lines: tuple[OrderLineSnapshot, ...] = ()
 
 
-    @dataclass(frozen=True)
-    class OrderPlaced:
+    @dataclass(frozen=True, kw_only=True)
+    class OrderPlaced(DomainEvent):
         order_id: UUID
 
 
@@ -220,8 +225,8 @@ assert restored == order  # equality is identity, not data
 assert type(restored._state.lines) is list  # container follows the annotation
 assert type(restored._state.lines[0]) is OrderLine  # snapshots become entities again
 
-events = order.pull_domain_events()  # returns the events and clears them
-assert events == [OrderPlaced(order_id=order.id)]
+(event,) = order.pull_domain_events()  # returns the events and clears them
+assert isinstance(event, OrderPlaced) and event.order_id == order.id
 assert order.pull_domain_events() == []
 ```
 
@@ -702,6 +707,12 @@ assert len(repo.get(order.id).to_snapshot().lines) == 1
 
 In a real repository, map `OrderSnapshot` to your database rows (or serialize
 it) instead of keeping it in a dict. The aggregate never needs to know.
+
+!!! tip "The library ships the real thing"
+    This toy repository shows the idea. For a database, a repository built on
+    `AlchemyRepository` does the mapping, tracks loaded aggregates, and writes only
+    what changed. Start with [chapter 4 of the tutorial](../tutorial/persistence-mapping.md),
+    and read [Persistence](persistence.md) for how the pieces fit.
 
 ## What the library enforces
 

@@ -5,7 +5,7 @@ nav:
   - modeling-the-domain.md
   - entities-and-value-objects.md
   - aggregates-and-invariants.md
+  - persistence-mapping.md
   - repositories.md
   - unit-of-work.md
-  - persistence-mapping.md
   - testing.md

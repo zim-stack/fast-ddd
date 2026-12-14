@@ -1,3 +1,4 @@
+<!-- docs-test: uses tutorial -->
 # Test aggregates
 
 Domain objects are plain Python, so testing them needs no database, no mocks and
@@ -15,8 +16,20 @@ one into any state you want to test. Wrap it in a small helper:
 
 ```python
 import dataclasses
+from uuid import uuid4
 
 import pytest
+
+from shop.domain.order import (
+    Money,
+    Order,
+    OrderError,
+    OrderLine,
+    OrderLineSnapshot,
+    OrderPlaced,
+    OrderSnapshot,
+    OrderStatus,
+)
 
 
 def line_snapshot(
@@ -128,8 +141,9 @@ def test_a_placed_order_without_lines_is_never_stored() -> None:
 
 ## Test domain events
 
-Events are returned by `pull_domain_events()`, which also clears them. Compare
-the whole list, since events are frozen dataclasses with value equality:
+Events are returned by `pull_domain_events()`, which also clears them. Every
+`DomainEvent` gets its own `event_id` and `occurred_at`, so two events are never
+equal as a whole. Check the type and the fields that matter instead:
 
 ```python
 def test_placing_an_order_announces_it() -> None:
@@ -137,9 +151,10 @@ def test_placing_an_order_announces_it() -> None:
 
     order.place()
 
-    assert order.pull_domain_events() == [
-        OrderPlaced(order_id=order.id, total=Money(3000, "EUR"))
-    ]
+    (event,) = order.pull_domain_events()
+    assert isinstance(event, OrderPlaced)
+    assert event.order_id == order.id
+    assert event.total == Money(3000, "EUR")
 
 
 def test_a_failed_command_records_nothing() -> None:
