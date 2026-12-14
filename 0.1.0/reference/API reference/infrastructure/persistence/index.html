@@ -1,0 +1,4436 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://zim-stack.github.io/fast-ddd/0.1.0/reference/API%20reference/infrastructure/persistence/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="sqlalchemy/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Persistence - FastDDD Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+3:300,300i,400,400i,700,700i%7CSource+Code+Pro:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Source Sans 3";--md-code-font:"Source Code Pro"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../../_stylesheets/code-light.css">
+    
+      <link rel="stylesheet" href="../../../../_stylesheets/code-dark.css">
+    
+      <link rel="stylesheet" href="../../../../_stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../css/drawio-darkmode.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#persistence" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="FastDDD Docs" class="md-header__button md-logo" aria-label="FastDDD Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FastDDD Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Persistence
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="grey" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/zim-stack/fast-ddd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.73 5.73 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218M4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M5 3.25a.75.75 0 1 0 0 .005z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    zim-stack/fast-ddd
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Fast DDD
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../learn/getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Learn
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../examples/diagram-test/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../database-support/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../about/motivation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="FastDDD Docs" class="md-nav__button md-logo" aria-label="FastDDD Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FastDDD Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/zim-stack/fast-ddd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.73 5.73 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218M4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M5 3.25a.75.75 0 1 0 0 .005z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    zim-stack/fast-ddd
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fast DDD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../learn/getting-started/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learn
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../examples/diagram-test/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../database-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../domain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../application/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_3_3" id="__nav_4_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_3_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Infrastructure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3_3_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Persistence
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_3_3_2" id="__nav_4_3_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_4_3_3_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Persistence
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sqlalchemy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQLAlchemy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../common/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Common
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../CLI%20reference/fast-ddd-cli/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI reference
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../about/motivation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#mappers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mappers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mappers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AggregateMapper
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AggregateMapper">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.identity_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        identity_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.orm_to_agg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        orm_to_agg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.agg_to_orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_to_orm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.update_orm_from_agg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        update_orm_from_agg
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PolymorphicMapper
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PolymorphicMapper">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper.identity_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        identity_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit-of-work-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit of work base
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unit of work base">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.DispatchErrorCallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DispatchErrorCallback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UowPhase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UowPhase
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UnitOfWorkBase
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="UnitOfWorkBase">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        phase
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.committed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        committed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.rolled_back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rolled_back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.identity_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        identity_map
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        session
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aenter__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __aenter__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aexit__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __aexit__
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#identity-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identity map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Identity map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.Status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.Entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RecordedEvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UowIdentityMap
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="UowIdentityMap">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_pending_writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        has_pending_writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_new
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_clean
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_inserted_for_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_inserted_for_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_clean
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.is_removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        has_changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.rebaseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rebaseline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.evict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evict
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_recorded_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pull_recorded_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_domain_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pull_domain_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.uow_identity_map.capture_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        capture_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outbox-writer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outbox writer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Outbox writer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.outbox.OutboxWriter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OutboxWriter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="OutboxWriter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.outbox.OutboxWriter.records_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        records_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outbox-relay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outbox relay
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Outbox relay">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.outbox_relay.OutboxCapableUow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OutboxCapableUow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.outbox_relay.relay_once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        relay_once
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.exceptions.LockNotAvailableError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LockNotAvailableError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.exceptions.StaleAggregateError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StaleAggregateError
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing tools
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Testing tools">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InMemoryRepository
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="InMemoryRepository">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        snapshots
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_by_id
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.add" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        add
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        remove
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id_for_update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_by_id_for_update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.next_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        next_id
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        commit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rollback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.seed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fast_ddd.infrastructure.persistence.testing.assert_mapper_round_trip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assert_mapper_round_trip
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Fast DDD
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../database-support/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../domain/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Infrastructure
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Persistence
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="persistence">Persistence<a class="headerlink" href="#persistence" title="Permanent link">&para;</a></h1>
+<p>The persistence layer without a database dependency: how an aggregate is translated to a
+stored form, how a unit of work tracks and commits, and the tooling to test all of it. The
+SQLAlchemy adapters that complete it are in <a href="sqlalchemy/">SQLAlchemy</a>. For the design see
+<a href="../../../../learn/concepts/persistence/">Persistence</a>.</p>
+<h2 id="mappers">Mappers<a class="headerlink" href="#mappers" title="Permanent link">&para;</a></h2>
+<p>How an aggregate becomes a stored object and back.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Mapper contract: how an aggregate is turned into a stored object and back.</p>
+<p>The domain knows nothing about storage, and storage knows nothing about the
+domain, so a <em>mapper</em> sits between them. Each concrete aggregate has one
+mapper. The mapper works on aggregates, because that is what the unit of work
+tracks, and it uses <code>aggregate.to_snapshot()</code> and the aggregate's constructor
+internally, so it never reaches into private state.</p>
+<p>This module has no database dependency. "ORM class" below means whatever the
+backend stores an aggregate as (a SQLAlchemy model, a Beanie document, ...).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper" class="doc doc-heading">
+            <code>AggregateMapper</code>
+
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>Mapper contract between an aggregate and its stored form.</p>
+
+
+<p>
+      <span class="doc-section-title">
+        Class Type Parameters:
+      </span>
+    </p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>A</code></b>
+(<code><a class="autorefs autorefs-internal" title="Aggregate(snapshot: M) (fast_ddd.domain.aggregate.Aggregate)" href="../../domain/#fast_ddd.domain.aggregate.Aggregate">Aggregate</a></code>–
+          <div class="doc-md-description">
+            <p>The aggregate class.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>O</code></b>
+(<code><a class="autorefs autorefs-internal" title="HasId (fast_ddd.domain.entity.HasId)" href="../../domain/#fast_ddd.domain.entity.HasId">HasId</a></code>–
+          <div class="doc-md-description">
+            <p>The stored object (ORM model) class.</p>
+          </div>
+        </li>
+    </ul>
+        <p>Bind the two classes by parametrizing the base, directly or through a
+generic intermediate base:
+    <div class="highlight"><pre><span></span><code><span id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__span-0-1"><a id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-1" name="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-1" href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">OrderMapper</span><span class="p">(</span><span class="n">AggregateMapper</span><span class="p">[</span><span class="n">Order</span><span class="p">,</span> <span class="n">OrderORM</span><span class="p">]):</span>
+</span><span id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__span-0-2"><a id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-2" name="fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-2" href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper--__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">orm_to_agg</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">orm</span><span class="p">):</span> <span class="o">...</span>
+</span></code></pre></div></p>
+
+
+<details class="note" open>
+  <summary>Note</summary>
+  <p>Intermediate bases that are never instantiated are declared with
+<code>abstract=True</code>.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper.identity_scope" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">identity_scope</span><span class="p">:</span> <span class="nb">type</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.identity_scope" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The class that scopes ids in the identity map.</p>
+<p>Ids are only unique within one table (or collection), so the unit of
+work keys its identity map by <code>(identity_scope, id)</code>. By default this
+is <code>orm_cls</code>. A backend overrides it when several ORM classes share
+one table, as with table inheritance, where the scope is the base
+class.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper.orm_to_agg" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">orm_to_agg</span><span class="p">(</span><span class="n">orm</span><span class="p">:</span> <span class="n">O</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">A</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.orm_to_agg" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reconstruct an aggregate from its stored form.</p>
+<p>Build the aggregate's snapshot from the stored data and pass it to the
+aggregate's constructor.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper.agg_to_orm" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">agg_to_orm</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">A</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">O</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.agg_to_orm" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Create a NEW stored object from an aggregate, children included.</p>
+<p>Use <code>agg.to_snapshot()</code>: it validates the aggregate's invariants, so an
+inconsistent aggregate can never be written.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.mapper.AggregateMapper.update_orm_from_agg" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">update_orm_from_agg</span><span class="p">(</span><span class="n">orm</span><span class="p">:</span> <span class="n">O</span><span class="p">,</span> <span class="n">agg</span><span class="p">:</span> <span class="n">A</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper.update_orm_from_agg" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Mutate an EXISTING stored object in place from the aggregate's state.</p>
+<p>Create, update and remove child objects as needed, so that the stored
+form matches <code>agg.to_snapshot()</code>. It is only called for aggregates that
+actually changed.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">PolymorphicMapper</span><span class="p">()</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="AggregateMapper (fast_ddd.infrastructure.persistence.mapper.AggregateMapper)" href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper">AggregateMapper</a>[<span title="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper[A]">A</span>, <span title="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper[O]">O</span>]</code>, <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>Mapper for a base aggregate whose concrete subclasses have their own mappers.</p>
+<p>Each concrete aggregate keeps its own mapper. This class only dispatches:
+by the stored object's class when loading, and by the aggregate's class
+when saving. List the concrete mappers in <code>mappers</code>:
+    <div class="highlight"><pre><span></span><code><span id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__span-0-1"><a id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-1" name="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-1" href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">UserMapper</span><span class="p">(</span><span class="n">PolymorphicMapper</span><span class="p">[</span><span class="n">User</span><span class="p">,</span> <span class="n">UserORM</span><span class="p">]):</span>
+</span><span id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__span-0-2"><a id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-2" name="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-2" href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper--__codelineno-0-2"></a>    <span class="n">mappers</span> <span class="o">=</span> <span class="p">(</span><span class="n">CandidateMapper</span><span class="p">,</span> <span class="n">RecruiterMapper</span><span class="p">)</span>
+</span></code></pre></div>
+The mappers are instantiated once, so they must not need constructor
+arguments. Dispatch walks the class hierarchy, so a subclass of a mapped
+class uses its parent's mapper.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper.identity_scope" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">identity_scope</span><span class="p">:</span> <span class="nb">type</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.mapper.PolymorphicMapper.identity_scope" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The class that scopes ids in the identity map.</p>
+<p>Ids are only unique within one table (or collection), so the unit of
+work keys its identity map by <code>(identity_scope, id)</code>. By default this
+is <code>orm_cls</code>. A backend overrides it when several ORM classes share
+one table, as with table inheritance, where the scope is the base
+class.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="unit-of-work-base">Unit of work base<a class="headerlink" href="#unit-of-work-base" title="Permanent link">&para;</a></h2>
+<p>The lifecycle, the commit sequence and event delivery, independent of the database.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Backend-agnostic unit of work.</p>
+<p><code>UnitOfWorkBase</code> owns everything that does not depend on the database: the
+lifecycle, the order of the commit sequence, error handling, and event
+delivery. A backend (SQLAlchemy today, a document database later) supplies the
+few operations that do depend on it: open, flush, commit, roll back, close.</p>
+<p>The commit sequence is fixed on purpose, because its order is what makes the
+guarantees hold:</p>
+<div class="highlight"><pre><span></span><code>1. collect the events the aggregates recorded        (before anything can fail)
+2. flush the tracked aggregates to the database
+3. write the outbox records                          (same transaction as 2)
+4. commit
+5. release the backend's resources
+6. publish the events in-process                     (only after a real commit)
+</code></pre></div>
+<p>Steps 1-4 either all take effect or none does. Step 6 happens after the commit,
+so subscribers only ever see committed data, and a failing subscriber can never
+turn a committed use case into a reported failure.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_base.DispatchErrorCallback" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">DispatchErrorCallback</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="ne">Exception</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">DomainEvent</span><span class="p">]],</span> <span class="kc">None</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.DispatchErrorCallback" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Called when publishing committed events failed, with the error and the events.</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_base.UowPhase" class="doc doc-heading">
+            <code>UowPhase</code>
+
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UowPhase" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.Enum">Enum</span></code></p>
+
+
+
+        <p>Where a unit of work is in its single transaction.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">UnitOfWorkBase</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">outbox_writer</span><span class="p">:</span> <span class="n">OutboxWriter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">event_publisher</span><span class="p">:</span> <span class="n">EventPublisher</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">on_dispatch_error</span><span class="p">:</span> <span class="n">DispatchErrorCallback</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="UnitOfWork (fast_ddd.application.ports.uow.UnitOfWork)" href="../../application/#fast_ddd.application.ports.uow.UnitOfWork">UnitOfWork</a></code>, <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>Single-use unit of work with a fixed, safe commit sequence.</p>
+
+
+<p>
+      <span class="doc-section-title">
+        Class Type Parameters:
+      </span>
+    </p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>S</code></b>
+–
+          <div class="doc-md-description">
+            <p>The backend's session type (for example <code>AsyncSession</code>).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>outbox_writer</code></b>
+              (<code><a class="autorefs autorefs-internal" title="OutboxWriter(mapper: IntegrationEventMapper, serializer: EventSerializer | None = None) (fast_ddd.infrastructure.persistence.outbox.OutboxWriter)" href="#fast_ddd.infrastructure.persistence.outbox.OutboxWriter">OutboxWriter</a> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Switches the transactional outbox on. When given, the
+integration events mapped from the aggregates' domain events are
+stored in the same transaction as the aggregates.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>event_publisher</code></b>
+              (<code><a class="autorefs autorefs-internal" title="EventPublisher (fast_ddd.application.ports.event_publisher.EventPublisher)" href="../../application/#fast_ddd.application.ports.event_publisher.EventPublisher">EventPublisher</a> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Receives the committed domain events, in-process,
+after the commit. When absent, events are simply dropped.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>on_dispatch_error</code></b>
+              (<code><a class="autorefs autorefs-internal" title="DispatchErrorCallback = Callable[[Exception, Sequence[DomainEvent]], None]
+
+  
+      module-attribute
+   (fast_ddd.infrastructure.persistence.uow_base.DispatchErrorCallback)" href="#fast_ddd.infrastructure.persistence.uow_base.DispatchErrorCallback">DispatchErrorCallback</a> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Called if the publisher fails after the commit.
+Publishing failures never propagate (the data is already
+committed), so this is where you alert or compensate.</p>
+          </div>
+        </li>
+    </ul>
+        <p>Lifecycle: <code>NEW -&gt; ACTIVE -&gt; COMMITTED | ROLLED_BACK</code>. An instance cannot
+be entered twice; create a new one (see <code>UnitOfWorkFactory</code>) for the next
+transaction. The backend's session exists only while the unit of work is
+active, and <code>session</code> refuses to hand it out otherwise, which is how a
+repository kept past the end of the block gets caught.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.phase" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">phase</span><span class="p">:</span> <span class="n">UowPhase</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.phase" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where this unit of work is in its lifecycle.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.committed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">committed</span><span class="p">:</span> <span class="nb">bool</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.committed" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True once the transaction has committed.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.rolled_back" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rolled_back</span><span class="p">:</span> <span class="nb">bool</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.rolled_back" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True once the transaction has been rolled back.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.identity_map" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">identity_map</span><span class="p">:</span> <span class="n">UowIdentityMap</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.identity_map" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The registry of aggregates tracked by this unit of work.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.session" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">session</span><span class="p">:</span> <span class="n">S</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.session" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The backend session of the open transaction.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="UnitOfWorkStateError (fast_ddd.application.ports.exceptions.UnitOfWorkStateError)" href="../../application/#fast_ddd.application.ports.exceptions.UnitOfWorkStateError">UnitOfWorkStateError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>Before the block was entered or after it
+ended. Repositories read the session through this property on
+every operation, so using one after its block is an error.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aenter__" class="doc doc-heading">
+            <code class="highlight language-python"><span class="fm">__aenter__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aenter__" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Open the transaction.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="UnitOfWorkStateError (fast_ddd.application.ports.exceptions.UnitOfWorkStateError)" href="../../application/#fast_ddd.application.ports.exceptions.UnitOfWorkStateError">UnitOfWorkStateError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If this unit of work was already used. It is
+single-use by design.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aexit__" class="doc doc-heading">
+            <code class="highlight language-python"><span class="fm">__aexit__</span><span class="p">(</span><span class="n">exc_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="ne">BaseException</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tb</span><span class="p">:</span> <span class="n">TracebackType</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_base.UnitOfWorkBase.__aexit__" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Commit if the block succeeded, otherwise roll back.</p>
+<p>The block's own exception is never swallowed. Database errors that
+leave the block (or the commit sequence) are replaced by the
+application-level error <code>_translate_error</code> maps them to, with the
+original kept as <code>__cause__</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="identity-map">Identity map<a class="headerlink" href="#identity-map" title="Permanent link">&para;</a></h2>
+<p>The aggregates a unit of work tracks, and how changes are detected.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>The aggregate registry (identity map) of one unit of work.</p>
+<p>Repositories register here every aggregate they load, add or remove. At
+commit the unit of work walks the registry and writes what changed.</p>
+<p>Three properties matter:</p>
+<ul>
+<li><strong>One object per aggregate.</strong> Loading the same row twice inside one unit of
+  work returns the same Python object.</li>
+<li><strong>Ids are scoped.</strong> Ids are only unique within one table, so entries are
+  keyed by <code>(identity scope, id)</code>, not by id alone. An <code>Order(1)</code> and a
+  <code>Candidate(1)</code> never collide, whatever the id type. The scope is supplied by
+  the aggregate's mapper (<code>AggregateMapper.identity_scope</code>).</li>
+<li><strong>Changes are detected by value.</strong> When an aggregate is loaded its snapshot
+  is remembered as a <em>baseline</em>. At commit only aggregates whose current
+  snapshot differs from the baseline are written, so merely reading an
+  aggregate costs no write, no version bump and no invariant validation.</li>
+<li><strong>Events come out in a stable order.</strong> Each aggregate's own events always
+  keep the order they were recorded in. Across aggregates they are merged by
+  <code>occurred_at</code>, with ties broken by registration order (see
+  <code>pull_recorded_events</code>).</li>
+</ul>
+<p>Everything here requires an open transaction: registering, loading or removing
+an aggregate outside one raises <code>UnitOfWorkStateError</code>, because changes made
+then would silently never be written.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_identity_map.Status" class="doc doc-heading">
+            <code>Status</code>
+
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.Status" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.Enum">Enum</span></code></p>
+
+
+
+        <p>What the unit of work has to do with a tracked aggregate at commit.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_identity_map.Entry" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">Entry</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">orm</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="n">Status</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">baseline</span><span class="p">:</span> <span class="nb">object</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.Entry" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One tracked aggregate and what is needed to persist it.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.agg">agg</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="Aggregate(snapshot: M) (fast_ddd.domain.aggregate.Aggregate)" href="../../domain/#fast_ddd.domain.aggregate.Aggregate">Aggregate</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>The tracked aggregate.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.mapper">mapper</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="AggregateMapper (fast_ddd.infrastructure.persistence.mapper.AggregateMapper)" href="#fast_ddd.infrastructure.persistence.mapper.AggregateMapper">AggregateMapper</a> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>The mapper that stores it, or <code>None</code> for aggregates that are
+tracked only for their domain events.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.orm">orm</span></code></b>
+              (<code><span title="typing.Any">Any</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>The stored object the aggregate was loaded from, if any.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.status">status</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="Status (fast_ddd.infrastructure.persistence.uow_identity_map.Status)" href="#fast_ddd.infrastructure.persistence.uow_identity_map.Status">Status</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>What the unit of work must do with it at commit.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.scope">scope</span></code></b>
+              (<code><span title="type">type</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The identity scope the aggregate's id belongs to.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.Entry.baseline">baseline</span></code></b>
+              (<code><span title="object">object</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>The aggregate's snapshot at load time, used to detect changes.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">RecordedEvent</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">DomainEvent</span><span class="p">,</span> <span class="n">aggregate_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">aggregate_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A domain event together with the aggregate that recorded it.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent.event">event</span></code></b>
+              (<code><span title="fast_ddd.domain.events.DomainEvent">DomainEvent</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The domain event.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent.aggregate_type">aggregate_type</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Class name of the aggregate that recorded it.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="fast_ddd.infrastructure.persistence.uow_identity_map.RecordedEvent.aggregate_id">aggregate_id</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>That aggregate's id as a string.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">UowIdentityMap</span><span class="p">(</span><span class="n">in_transaction</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bool</span><span class="p">])</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Aggregate registry for one unit of work.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>in_transaction</code></b>
+              (<code><span title="collections.abc.Callable">Callable</span>[[], <span title="bool">bool</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Returns whether the unit of work currently has an
+open transaction. Registering a new or removed aggregate outside
+one is a programming error.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_pending_writes" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">has_pending_writes</span><span class="p">:</span> <span class="nb">bool</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_pending_writes" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True if an aggregate registered via add() or remove() is unflushed.</p>
+<p>Changes to loaded (CLEAN) aggregates are not counted: that check needs
+a snapshot per aggregate, and this property is meant to be cheap.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_new" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_new</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_new" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register a brand-new aggregate. Called by repositories from <code>add()</code>.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="UnitOfWorkStateError (fast_ddd.application.ports.exceptions.UnitOfWorkStateError)" href="../../application/#fast_ddd.application.ports.exceptions.UnitOfWorkStateError">UnitOfWorkStateError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If there is no active transaction.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the aggregate is already tracked.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_clean" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_clean</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="n">orm</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_clean" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register an aggregate that was loaded from storage.</p>
+<p>Called by repositories when they load one. Its snapshot is remembered as
+the baseline for change detection.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="UnitOfWorkStateError (fast_ddd.application.ports.exceptions.UnitOfWorkStateError)" href="../../application/#fast_ddd.application.ports.exceptions.UnitOfWorkStateError">UnitOfWorkStateError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If there is no active transaction. A loaded
+aggregate that is changed outside one would never be written.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the aggregate is already tracked. Overwriting an
+entry would silently lose a pending insert or delete.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_removed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_removed</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_removed" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register an aggregate for deletion. Called by repositories from <code>remove()</code>.</p>
+<p>Removing an aggregate that was added in the same unit of work simply
+cancels the insert.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_inserted_for_events" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_inserted_for_events</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.register_inserted_for_events" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Track an aggregate that a bulk insert has already written.</p>
+<p>The row is already written; the aggregate is tracked only so that its
+domain events are collected. The mapper supplies the identity scope.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_clean" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_clean</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">id_</span><span class="p">:</span> <span class="n">Hashable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Aggregate</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_clean" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the aggregate already tracked for a loaded row, if any.</p>
+<p>Repositories use it to hand out the same object instead of loading the
+row twice.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.is_removed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_removed</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">id_</span><span class="p">:</span> <span class="n">Hashable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.is_removed" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True if the aggregate was removed in this unit of work.</p>
+<p>Repositories use it so that loading a removed aggregate returns <code>None</code>
+instead of resurrecting it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_entry" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_entry</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">id_</span><span class="p">:</span> <span class="n">Hashable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Entry</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.get_entry" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The tracked entry for an aggregate, whatever its status.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_changed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">has_changed</span><span class="p">(</span><span class="n">entry</span><span class="p">:</span> <span class="n">Entry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.has_changed" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True if a loaded aggregate differs from the snapshot taken at load.</p>
+<p>Only CLEAN entries can have changed. The comparison is by value
+(snapshots are frozen and compare field by field) and does not validate
+invariants.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.rebaseline" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rebaseline</span><span class="p">(</span><span class="n">entry</span><span class="p">:</span> <span class="n">Entry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.rebaseline" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Take the aggregate's current snapshot as its new baseline.</p>
+<p>Called after an aggregate was refreshed from storage, so the refreshed
+state is not mistaken for a change.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.evict" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">evict</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">ids</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">K</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">K</span><span class="p">]</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.evict" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stop tracking aggregates that a bulk statement changed behind the unit of work's back.</p>
+<p>Only CLEAN and REMOVED entries are evicted. NEW entries are not in the
+database yet and stay. Evicting a REMOVED entry avoids deleting its row
+a second time.</p>
+<p>Domain events recorded on evicted aggregates are dropped with them.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="list">list</span>[<span title="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.evict[K]">K</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>The ids that were actually tracked and evicted.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_recorded_events" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">pull_recorded_events</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">RecordedEvent</span><span class="p">]</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_recorded_events" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Collect (and clear) the events of every tracked aggregate, in order.</p>
+<p>Order guarantee: each aggregate's events keep the order in which they
+were recorded, always. Across aggregates the events are merged by
+<code>occurred_at</code>, ties going to the aggregate registered first. This is a
+k-way merge, not a sort, so a wall clock that steps backwards can never
+reorder one aggregate's own events.</p>
+<p>Events that carry no <code>occurred_at</code> (anything not derived from
+<code>BaseEvent</code>) count as the earliest possible time, which leaves them in
+registration order.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_domain_events" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">pull_domain_events</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DomainEvent</span><span class="p">]</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.UowIdentityMap.pull_domain_events" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Like <code>pull_recorded_events</code>, but only the events themselves.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fast_ddd.infrastructure.persistence.uow_identity_map.capture_snapshot" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">capture_snapshot</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.uow_identity_map.capture_snapshot" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Snapshot of an aggregate's current state, without validating invariants.</p>
+<p>Use it to compare an aggregate with an earlier snapshot. To persist an
+aggregate use <code>to_snapshot()</code> instead: it validates invariants first, which
+is right for writing, but would make merely <em>reading</em> an aggregate fail if
+stored data breaks a rule that was added later.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="outbox-writer">Outbox writer<a class="headerlink" href="#outbox-writer" title="Permanent link">&para;</a></h2>
+<p>Turns domain events into outbox records.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Writes domain events destined for other systems into the outbox.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.outbox.OutboxWriter" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">OutboxWriter</span><span class="p">(</span><span class="n">mapper</span><span class="p">:</span> <span class="n">IntegrationEventMapper</span><span class="p">,</span> <span class="n">serializer</span><span class="p">:</span> <span class="n">EventSerializer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.outbox.OutboxWriter" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Turns the domain events of a transaction into outbox records.</p>
+<p>Give one to a unit of work to switch the outbox on. The unit of work calls
+<code>records_for</code> with the events its aggregates recorded and stores the result
+in the same transaction as the aggregates themselves, so either both are
+committed or neither is.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>mapper</code></b>
+              (<code><a class="autorefs autorefs-internal" title="IntegrationEventMapper (fast_ddd.application.ports.outbox.IntegrationEventMapper)" href="../../application/#fast_ddd.application.ports.outbox.IntegrationEventMapper">IntegrationEventMapper</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Decides which domain events leave the service and in what
+form. Events it maps to <code>None</code> stay internal.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>serializer</code></b>
+              (<code><a class="autorefs autorefs-internal" title="EventSerializer (fast_ddd.application.ports.outbox.EventSerializer)" href="../../application/#fast_ddd.application.ports.outbox.EventSerializer">EventSerializer</a> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Converts integration events to JSON-compatible payloads.
+Defaults to <code>JsonEventSerializer</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.outbox.OutboxWriter.records_for" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">records_for</span><span class="p">(</span><span class="n">recorded</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">RecordedEvent</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">OutboxRecord</span><span class="p">]</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.outbox.OutboxWriter.records_for" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Map and serialize events, keeping their order.</p>
+<p>Each record remembers the aggregate that recorded the event, so
+consumers can partition or order per aggregate.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="outbox-relay">Outbox relay<a class="headerlink" href="#outbox-relay" title="Permanent link">&para;</a></h2>
+<p>Publishes what the outbox holds.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>The outbox relay primitive: publish what the outbox holds.</p>
+<p>The library provides one <em>batch</em> (<code>relay_once</code>). Running it forever (the poll
+loop, its interval, process entry point, scheduling, metrics, alerting) is a
+deployment concern and deliberately not part of the library.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.outbox_relay.OutboxCapableUow" class="doc doc-heading">
+            <code>OutboxCapableUow</code>
+
+
+<a href="#fast_ddd.infrastructure.persistence.outbox_relay.OutboxCapableUow" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>A unit of work that exposes its outbox storage as <code>outbox</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fast_ddd.infrastructure.persistence.outbox_relay.relay_once" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">relay_once</span><span class="p">(</span><span class="n">uow_factory</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">AbstractAsyncContextManager</span><span class="p">[</span><span class="n">OutboxCapableUow</span><span class="p">]],</span> <span class="n">publisher</span><span class="p">:</span> <span class="n">OutboxPublisher</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.outbox_relay.relay_once" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Publish one batch of undispatched outbox records.</p>
+<p>In ONE transaction it fetches up to <code>batch_size</code> records (locked where the
+database supports it, so parallel relays take different records), publishes
+each of them, and only then marks them dispatched. If any publish raises,
+the transaction rolls back and nothing is marked, so every record of the
+batch is retried.</p>
+<p>That makes delivery <strong>at-least-once</strong>: a crash between publishing and the
+commit republishes the batch. Consumers must deduplicate on
+<code>OutboxRecord.id</code>. The price of the simple design is a transaction held
+open while publishing, so keep <code>batch_size</code> modest.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>uow_factory</code></b>
+              (<code><span title="collections.abc.Callable">Callable</span>[[], <span title="contextlib.AbstractAsyncContextManager">AbstractAsyncContextManager</span>[<a class="autorefs autorefs-internal" title="OutboxCapableUow (fast_ddd.infrastructure.persistence.outbox_relay.OutboxCapableUow)" href="#fast_ddd.infrastructure.persistence.outbox_relay.OutboxCapableUow">OutboxCapableUow</a>]]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Creates a fresh unit of work whose <code>outbox</code> is bound to it.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>publisher</code></b>
+              (<code><a class="autorefs autorefs-internal" title="OutboxPublisher (fast_ddd.application.ports.outbox.OutboxPublisher)" href="../../application/#fast_ddd.application.ports.outbox.OutboxPublisher">OutboxPublisher</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Sends one record to the outside world.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>batch_size</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>100</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Maximum number of records per call.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>How many records were published (<code>0</code> means the outbox is drained).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Errors raised by the persistence adapters.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.exceptions.LockNotAvailableError" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">LockNotAvailableError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.exceptions.LockNotAvailableError" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="InfrastructureError(message: str | None = None) (fast_ddd.infrastructure.exceptions.InfrastructureError)" href="../#fast_ddd.infrastructure.exceptions.InfrastructureError">InfrastructureError</a></code></p>
+
+
+
+        <p>A row lock could not be taken because another transaction holds it.</p>
+<p>Raised by <code>get_by_id_for_update(..., nowait=True)</code>. Adapters translate the
+database's own error (for example PostgreSQL's SQLSTATE 55P03) into this
+one, so callers do not depend on a driver.</p>
+
+        <p>Create the error.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>message</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Custom message for this instance.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>BaseError</code> itself is instantiated.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.exceptions.StaleAggregateError" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">StaleAggregateError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.exceptions.StaleAggregateError" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="InfrastructureError(message: str | None = None) (fast_ddd.infrastructure.exceptions.InfrastructureError)" href="../#fast_ddd.infrastructure.exceptions.InfrastructureError">InfrastructureError</a></code></p>
+
+
+
+        <p>A locked re-read was asked for an aggregate that has unsaved changes.</p>
+<p><code>get_by_id_for_update</code> refreshes an already-tracked aggregate from the
+database. If that aggregate has been modified in this unit of work, the
+refresh would silently discard the modification, so it is refused.
+Take the lock first, then change the aggregate.</p>
+
+        <p>Create the error.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>message</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Custom message for this instance.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>BaseError</code> itself is instantiated.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="testing-tools">Testing tools<a class="headerlink" href="#testing-tools" title="Permanent link">&para;</a></h2>
+<p>An in-memory repository and a mapper round-trip check.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Test tooling for the persistence layer.</p>
+<ul>
+<li><code>InMemoryRepository</code>: a fake repository for testing application services
+  without a database.</li>
+<li><code>assert_mapper_round_trip</code>: checks that a mapper loses nothing.</li>
+</ul>
+<p>Both ship with the library, so every project can test its persistence the same
+way.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">InMemoryRepository</span><span class="p">(</span><span class="n">aggregate_cls</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">A</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Repository (fast_ddd.application.ports.repository.Repository)" href="../../application/#fast_ddd.application.ports.repository.Repository">Repository</a>[<span title="fast_ddd.infrastructure.persistence.testing.InMemoryRepository[A]">A</span>, <span title="fast_ddd.infrastructure.persistence.testing.InMemoryRepository[I]">I</span>]</code>, <code><span title="abc.ABC">ABC</span></code></p>
+
+
+
+        <p>A repository that keeps snapshots in a dictionary, for tests.</p>
+
+
+<p>
+      <span class="doc-section-title">
+        Class Type Parameters:
+      </span>
+    </p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>A</code></b>
+(<code><a class="autorefs autorefs-internal" title="Aggregate(snapshot: M) (fast_ddd.domain.aggregate.Aggregate)" href="../../domain/#fast_ddd.domain.aggregate.Aggregate">Aggregate</a></code>–
+          <div class="doc-md-description">
+            <p>The aggregate class.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>I</code></b>
+(default:
+              <code><span title="uuid.UUID">UUID</span></code>)
+–
+          <div class="doc-md-description">
+            <p>The aggregate's id type.</p>
+          </div>
+        </li>
+    </ul>
+        <p>It has no unit of work behind it: call <code>commit()</code> or <code>rollback()</code> yourself,
+at the point where your unit of work would commit or roll back.</p>
+<p>It behaves like a database-backed repository inside one unit of work:</p>
+<ul>
+<li><code>get_by_id</code> returns a fresh aggregate built from the stored snapshot, and
+  the same object again until the session ends;</li>
+<li><code>add</code>, <code>remove</code> and changes to loaded aggregates are only written to the
+  "database" by <code>commit()</code>, and discarded by <code>rollback()</code>;</li>
+<li>writing uses <code>to_snapshot()</code>, so invariants are validated like in
+  production, and only aggregates that actually changed are written.</li>
+</ul>
+<p>Bind the aggregate class by parametrizing, as with real repositories, and
+add the lookups your application needs:
+    <div class="highlight"><pre><span></span><code><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-1"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-1" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-1" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">InMemoryOrders</span><span class="p">(</span><span class="n">InMemoryRepository</span><span class="p">[</span><span class="n">Order</span><span class="p">]):</span>
+</span><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-2"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-2" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-2" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-2"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_token</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Order</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-3"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-3" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-3" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-3"></a>        <span class="k">for</span> <span class="n">snapshot</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stored_snapshots</span><span class="p">():</span>
+</span><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-4"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-4" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-4" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-4"></a>            <span class="k">if</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">token</span> <span class="o">==</span> <span class="n">token</span><span class="p">:</span>
+</span><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-5"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-5" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-5" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-5"></a>                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load</span><span class="p">(</span><span class="n">snapshot</span><span class="p">)</span>
+</span><span id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__span-0-6"><a id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-6" name="fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-6" href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository--__codelineno-0-6"></a>        <span class="k">return</span> <span class="kc">None</span>
+</span></code></pre></div></p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.snapshots" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">snapshots</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.snapshots" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A copy of the committed snapshots, by id. Handy in assertions.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_by_id</span><span class="p">(</span><span class="n">id_</span><span class="p">:</span> <span class="n">I</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">A</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the tracked aggregate for <code>id_</code>, building it from a snapshot if needed.</p>
+<p>Within this repository's session the same object is returned on every call.
+Returns <code>None</code> if the id is unknown or was removed in this session.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.add" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">add</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">A</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.add" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Track a new aggregate for insertion on <code>commit()</code>.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If an aggregate with the same id is already stored or tracked.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.remove" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">remove</span><span class="p">(</span><span class="n">agg</span><span class="p">:</span> <span class="n">A</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.remove" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Schedule an aggregate for deletion on <code>commit()</code>.</p>
+<p>If the aggregate was added in this session and never committed, the pending
+insert is canceled instead.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id_for_update" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_by_id_for_update</span><span class="p">(</span><span class="n">id_</span><span class="p">:</span> <span class="n">I</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nowait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">A</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.get_by_id_for_update" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Same as <code>get_by_id</code>: with no concurrency there is nothing to lock.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.next_id" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">next_id</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">I</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.next_id" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Generate the next id for the bound id type.</p>
+<p>Supports <code>UUID</code> and <code>int</code>. For <code>int</code>, the next id is one more than the highest
+known integer id, or <code>1</code> if there are none.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="UnsupportedCapabilityError(message: str | None = None) (fast_ddd.application.ports.repository.UnsupportedCapabilityError)" href="../../application/#fast_ddd.application.exceptions.UnsupportedCapabilityError">UnsupportedCapabilityError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the id type is neither <code>UUID</code> nor <code>int</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.commit" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">commit</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.commit" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write new, changed and removed aggregates, then end the session.</p>
+<p>Raises whatever <code>to_snapshot()</code> raises if an aggregate violates its
+invariants, and then writes nothing.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.rollback" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rollback</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.rollback" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Discard everything not committed and end the session.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="fast_ddd.infrastructure.persistence.testing.InMemoryRepository.seed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">seed</span><span class="p">(</span><span class="o">*</span><span class="n">aggregates</span><span class="p">:</span> <span class="n">A</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.InMemoryRepository.seed" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Put aggregates straight into the committed data, as if saved earlier.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fast_ddd.infrastructure.persistence.testing.assert_mapper_round_trip" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">assert_mapper_round_trip</span><span class="p">(</span><span class="n">mapper</span><span class="p">:</span> <span class="n">AggregateMapper</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">agg</span><span class="p">:</span> <span class="n">Aggregate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">check_update</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#fast_ddd.infrastructure.persistence.testing.assert_mapper_round_trip" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Assert that a mapper stores and restores an aggregate without losing data.</p>
+<p>It checks, in order:</p>
+<ol>
+<li><code>agg_to_orm</code> then <code>orm_to_agg</code> yields an aggregate with an equal snapshot;</li>
+<li>if <code>check_update</code> is true, <code>update_orm_from_agg</code> on that stored object
+   with the restored aggregate leaves the stored form unchanged (an update
+   with no changes must be a no-op).</li>
+</ol>
+<p>It does not touch a database. The stored object is built and read in
+memory, so database-side behavior (server defaults, constraints,
+relationship loading) is not exercised: test that with a repository test.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="AssertionError">AssertionError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>With a message naming the step that failed.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Infrastructure">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Infrastructure
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="sqlalchemy/" class="md-footer__link md-footer__link--next" aria-label="Next: SQLAlchemy">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                SQLAlchemy
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.code.copy", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.tabs", "navigation.prune", "navigation.path", "navigation.indexes", "navigation.tabs.sticky", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://viewer.diagrams.net/js/viewer-static.min.js"></script>
+      
+        <script src="../../../../_javascripts/drawio-reload.js"></script>
+      
+        <script src="../../../../_javascripts/repo-new-tab.js"></script>
+      
+    
+  </body>
+</html>
